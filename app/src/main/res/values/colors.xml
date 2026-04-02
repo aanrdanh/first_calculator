@@ -7,6 +7,7 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="transparent">#00000000</color>
     <color name="ac_button">#5e4620</color>
     <color name="ac_text">#f7dcb5</color>
     <color name="equal_button">#71373c</color>
@@ -14,4 +15,6 @@
     <color name="operator">#5c4241</color>
     <color name="number_button">#291f1e</color>
     <color name="number_text">#d0bfbf</color>
+    <color name="background">#201a18</color>
+    <color name="extension">#281e1d</color>
 </resources>

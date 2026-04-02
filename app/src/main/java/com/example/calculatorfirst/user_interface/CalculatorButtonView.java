@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -37,11 +38,13 @@ public class CalculatorButtonView extends ConstraintLayout {
             try (TypedArray a = context.obtainStyledAttributes(attrs,
                     R.styleable.CalculatorButtonView)) {
                 String name = a.getString(R.styleable.CalculatorButtonView_buttonText);
-                int imageRes = a.getResourceId(R.styleable.CalculatorButtonView_buttonColor, R.color.ac_button);
+                int imageRes = a.getResourceId(R.styleable.CalculatorButtonView_buttonColor, R.color.number_button);
                 int textColor = a.getColor(R.styleable.CalculatorButtonView_buttonTextColor, Color.WHITE);
+                float textSize = a.getFloat(R.styleable.CalculatorButtonView_buttonTextSize,40);
                 if (name != null) buttonText.setText(name);
                 buttonBackground.setImageResource(imageRes);
                 buttonText.setTextColor(textColor);
+                buttonText.setTextSize(TypedValue.COMPLEX_UNIT_SP,textSize);
             } catch (Exception e) {
                 e.printStackTrace();
             }
