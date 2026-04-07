@@ -202,16 +202,16 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         //extensions
-        TextView degUnit = findViewById(R.id.main_deg_unit);
+        CalculatorButtonView degUnit = findViewById(R.id.main_deg_unit);
         degUnit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if(unitIsRad) {
-                    degUnit.setText(getResources().getString(R.string.deg));
+                    degUnit.setButtonText(getResources().getString(R.string.deg));
                     unitIsRad=false;
                 }
                 else {
-                    degUnit.setText(getResources().getString(R.string.rad));
+                    degUnit.setButtonText(getResources().getString(R.string.rad));
                     unitIsRad=true;
                 }
             }
@@ -219,14 +219,39 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.main_inverse).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(isInverse) {
+                if(!isInverse) {
                     CalculatorButtonView calculatorButtonView = findViewById(R.id.main_sin);
-                    calculatorButtonView.setButtonInverse(true);
+                    calculatorButtonView.setButtonInverse("-1");
                     calculatorButtonView = findViewById(R.id.main_cos);
-                    calculatorButtonView.setButtonInverse(true);
+                    calculatorButtonView.setButtonInverse("-1");
                     calculatorButtonView = findViewById(R.id.main_tan);
-                    calculatorButtonView.setButtonInverse(true);
-                    
+                    calculatorButtonView.setButtonInverse("-1");
+                    calculatorButtonView = findViewById(R.id.main_ln);
+                    calculatorButtonView.setButtonInverse("x");
+                    calculatorButtonView.setButtonText("e");
+                    calculatorButtonView = findViewById(R.id.main_log);
+                    calculatorButtonView.setButtonText("10");
+                    calculatorButtonView.setButtonInverse("x");
+                    calculatorButtonView = findViewById(R.id.main_sqrt);
+                    calculatorButtonView.setButtonText(getResources().getString(R.string.square));
+                    isInverse=true;
+                }
+                else {
+                    CalculatorButtonView calculatorButtonView = findViewById(R.id.main_sin);
+                    calculatorButtonView.setButtonInverse("");
+                    calculatorButtonView = findViewById(R.id.main_cos);
+                    calculatorButtonView.setButtonInverse("");
+                    calculatorButtonView = findViewById(R.id.main_tan);
+                    calculatorButtonView.setButtonInverse("");
+                    calculatorButtonView = findViewById(R.id.main_ln);
+                    calculatorButtonView.setButtonInverse("");
+                    calculatorButtonView.setButtonText(getResources().getString(R.string.ln));
+                    calculatorButtonView = findViewById(R.id.main_log);
+                    calculatorButtonView.setButtonText(getResources().getString(R.string.log));
+                    calculatorButtonView.setButtonInverse("");
+                    calculatorButtonView = findViewById(R.id.main_sqrt);
+                    calculatorButtonView.setButtonText(getResources().getString(R.string.sqrt));
+                    isInverse=false;
                 }
             }
         });
@@ -334,7 +359,7 @@ public class MainActivity extends AppCompatActivity {
                 mainExpression.replace(expressionUI.getSelectionStart(),expressionUI.getSelectionEnd(),operator);
                 currentPosition++;
             }
-            else {
+            else if(preOperator!='√'&&preOperator!='(') {
                 mainExpression.replace(expressionUI.getSelectionStart()-1,expressionUI.getSelectionEnd(),operator);
             }
         }
@@ -354,7 +379,7 @@ public class MainActivity extends AppCompatActivity {
         currentPosition= expressionUI.getSelectionStart();
         mainExpression.replace(expressionUI.getSelectionStart(),expressionUI.getSelectionEnd(),operand);
         expressionUI.setText(convertToUI());
-        expressionUI.setSelection(++currentPosition);
+        expressionUI.setSelection(currentPosition+=operand.length());
         buttonPressed();
     }
     private void insertParentheses () {

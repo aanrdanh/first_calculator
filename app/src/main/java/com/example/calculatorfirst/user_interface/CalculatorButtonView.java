@@ -43,6 +43,7 @@ public class CalculatorButtonView extends ConstraintLayout {
             try (TypedArray a = context.obtainStyledAttributes(attrs,
                     R.styleable.CalculatorButtonView)) {
                 String name = a.getString(R.styleable.CalculatorButtonView_buttonText);
+                String inverse = a.getString(R.styleable.CalculatorButtonView_buttonInverse);
                 int imageRes = a.getResourceId(R.styleable.CalculatorButtonView_buttonColor, R.color.number_button);
                 int textColor = a.getColor(R.styleable.CalculatorButtonView_buttonTextColor, Color.WHITE);
                 float textSize = a.getFloat(R.styleable.CalculatorButtonView_buttonTextSize,40);
@@ -50,12 +51,7 @@ public class CalculatorButtonView extends ConstraintLayout {
                 buttonBackground.setImageResource(imageRes);
                 buttonText.setTextColor(textColor);
                 buttonText.setTextSize(TypedValue.COMPLEX_UNIT_SP,textSize);
-                if(a.getBoolean(R.styleable.CalculatorButtonView_buttonInverse,false)) {
-                    buttonInverse.setVisibility(VISIBLE);
-                }
-                else {
-                    buttonInverse.setVisibility(GONE);
-                }
+                if(inverse!=null) buttonInverse.setText(inverse);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -70,10 +66,7 @@ public class CalculatorButtonView extends ConstraintLayout {
         buttonText.setText(content);
     }
 
-    public void setButtonInverse(boolean inverse) {
-        if(inverse) {
-            buttonInverse.setVisibility(VISIBLE);
-        }
-        else buttonInverse.setVisibility(GONE);
+    public void setButtonInverse(String content) {
+        buttonText.setText(content);
     }
 }

@@ -114,7 +114,7 @@
 
         </LinearLayout>
         <LinearLayout
-            android:visibility="visible"
+            android:visibility="gone"
             android:id="@+id/main_extension"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
