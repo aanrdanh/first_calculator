@@ -5,5 +5,6 @@
         <attr name="buttonColor" format="reference" />
         <attr name="buttonTextColor" format="color|reference"/>
         <attr name="buttonTextSize" format="float"/>
+        <attr name="buttonInverse" format="boolean"/>
     </declare-styleable>
 </resources>

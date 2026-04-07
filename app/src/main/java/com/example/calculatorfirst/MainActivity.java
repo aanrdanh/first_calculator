@@ -35,16 +35,17 @@ import java.util.Stack;
 
 public class MainActivity extends AppCompatActivity {
     private final String TAG="MainActivity";
+    private boolean unitIsRad=true;
+    private boolean isInverse=false;
     private boolean extending=false;
     private boolean showingResult = false;
-    private boolean readyToCalculate = false;
+    private boolean readyToCalculate=false;
     CalculatorButtonView numberButtons[]= new CalculatorButtonView[10];
-//    CalculatorButtonView percent,parenthesis,dot,ac,backspace,equal,add,sub,mul,div,sqrt,power,factorial;
     String operatorSet="+–×÷√^(";
     EditText expressionUI;
     int currentPosition;
     double resultHint;
-    private StringBuilder mainExpression = new StringBuilder();
+    private final StringBuilder mainExpression = new StringBuilder();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,8 +85,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         //control buttons
-/*        ac=findViewById(R.id.main_ac);
-        backspace=findViewById(R.id.main_backspace);*/
         findViewById(R.id.main_ac).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -129,24 +128,22 @@ public class MainActivity extends AppCompatActivity {
             numberButtons[i].setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    if(showingResult) {
-                        mainExpression.setLength(0);
-                        expressionUI.setText(convertToUI());
-                    }
-                    currentPosition= expressionUI.getSelectionStart();
-                    mainExpression.replace(expressionUI.getSelectionStart(),expressionUI.getSelectionEnd(),String.valueOf(num));
-                    expressionUI.setText(convertToUI());
-                    expressionUI.setSelection(++currentPosition);
-                    buttonPressed();
+                    insertOperand(String.valueOf(num));
                 }
             });
         }
+        findViewById(R.id.main_dot).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                insertOperand(getResources().getString(R.string.dot));
+            }
+        });
         //operators
         findViewById(R.id.main_equal).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 buttonPressed();
-                calculate();
+                if(readyToCalculate) calculate();
             }
         });
         findViewById(R.id.main_plus).setOnClickListener(new View.OnClickListener() {
@@ -173,60 +170,110 @@ public class MainActivity extends AppCompatActivity {
                 insertOperator(getResources().getString(R.string.divide));
             }
         });
-       /* findViewById(R.id.main_sqrt).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.main_sqrt).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                currentPosition= expressionUI.getSelectionEnd();
-                mainExpression.insert(currentPosition++,getResources().getString(R.string.sqrt));
-                expressionUI.setText(convertToUI());
-                expressionUI.setSelection(currentPosition);
-                Log.i(TAG, "onClick: position"+currentPosition);
+                insertOperand(getResources().getString(R.string.sqrt));
             }
         });
         findViewById(R.id.main_power).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                currentPosition= expressionUI.getSelectionEnd();
-                mainExpression.insert(currentPosition++,getResources().getString(R.string.power));
-                expressionUI.setText(convertToUI());
-                expressionUI.setSelection(currentPosition);
-                Log.i(TAG, "onClick: position"+currentPosition);
+                insertOperator(getResources().getString(R.string.power));
             }
         });
         findViewById(R.id.main_factorial).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                currentPosition= expressionUI.getSelectionEnd();
-                mainExpression.insert(currentPosition++,getResources().getString(R.string.factorial));
-                expressionUI.setText(convertToUI());
-                expressionUI.setSelection(currentPosition);
-                Log.i(TAG, "onClick: position"+currentPosition);
+                insertOperand(getResources().getString(R.string.factorial));
             }
         });
         findViewById(R.id.main_percent).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                currentPosition= expressionUI.getSelectionEnd();
-                mainExpression.insert(currentPosition++,getResources().getString(R.string.percent));
-                expressionUI.setText(convertToUI());
-                expressionUI.setSelection(currentPosition);
-                Log.i(TAG, "onClick: position"+currentPosition);
+                insertOperand(getResources().getString(R.string.percent));
             }
-        });*/
+        });
         //further consideration:check opening from starts
-//        findViewById(R.id.main_parenthesis).setOnClickListener(new View.OnClickListener() {
-//            @Override
-//            public void onClick(View v) {
-//                currentPosition= expressionUI.getSelectionEnd();
-//                mainExpression.insert(currentPosition++,"(");
-//                expressionUI.setText(convertToUI());
-//                expressionUI.setSelection(currentPosition);
-//                Log.i(TAG, "onClick: position"+currentPosition);
-//            }
-//        });
-        findViewById(R.id.main_dot);
+        findViewById(R.id.main_parentheses).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                insertParentheses();
+            }
+        });
         //extensions
-        //edit text autosize
+        TextView degUnit = findViewById(R.id.main_deg_unit);
+        degUnit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(unitIsRad) {
+                    degUnit.setText(getResources().getString(R.string.deg));
+                    unitIsRad=false;
+                }
+                else {
+                    degUnit.setText(getResources().getString(R.string.rad));
+                    unitIsRad=true;
+                }
+            }
+        });
+        findViewById(R.id.main_inverse).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(isInverse) {
+                    CalculatorButtonView calculatorButtonView = findViewById(R.id.main_sin);
+                    calculatorButtonView.setButtonInverse(true);
+                    calculatorButtonView = findViewById(R.id.main_cos);
+                    calculatorButtonView.setButtonInverse(true);
+                    calculatorButtonView = findViewById(R.id.main_tan);
+                    calculatorButtonView.setButtonInverse(true);
+                    
+                }
+            }
+        });
+        findViewById(R.id.main_pi).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                insertOperand(getResources().getString(R.string.pi));
+            }
+        });
+        findViewById(R.id.main_sin).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                insertOperand(getResources().getString(R.string.sin)+"(");
+            }
+        });
+        findViewById(R.id.main_cos).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                insertOperand(getResources().getString(R.string.cos)+"(");
+            }
+        });
+        findViewById(R.id.main_tan).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                insertOperand(getResources().getString(R.string.tan)+"(");
+            }
+        });
+        findViewById(R.id.main_e).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                insertOperand(getResources().getString(R.string.e));
+            }
+        });
+        findViewById(R.id.main_ln).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                insertOperand(getResources().getString(R.string.ln)+"(");
+            }
+        });
+        findViewById(R.id.main_log).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                insertOperand(getResources().getString(R.string.log)+"(");
+            }
+        });
+
+        // edit text autosize
         expressionUI = findViewById(R.id.main_expression);
         TextView textSizeCloner = findViewById(R.id.main_text_size);
         expressionUI.setShowSoftInputOnFocus(false);
@@ -266,9 +313,6 @@ public class MainActivity extends AppCompatActivity {
 
         return temp.toString();
     }
-    private boolean isNumber(char c) {
-        return (c >= '0' && c <= '9');
-    }
     private void insertOperator(String operator) {
         boolean isSub = operator.equals(getResources().getString(R.string.sub));
         currentPosition= expressionUI.getSelectionStart();
@@ -302,6 +346,49 @@ public class MainActivity extends AppCompatActivity {
         expressionUI.setSelection(currentPosition);
         buttonPressed();
     }
+    private void insertOperand(String operand) {
+        if(showingResult&&isLeftAssociative(operand.charAt(operand.length()-1))) {
+            mainExpression.setLength(0);
+            expressionUI.setText(convertToUI());
+        }
+        currentPosition= expressionUI.getSelectionStart();
+        mainExpression.replace(expressionUI.getSelectionStart(),expressionUI.getSelectionEnd(),operand);
+        expressionUI.setText(convertToUI());
+        expressionUI.setSelection(++currentPosition);
+        buttonPressed();
+    }
+    private void insertParentheses () {
+        if(showingResult) {
+            mainExpression.setLength(0);
+            expressionUI.setText(convertToUI());
+        }
+        else {
+            currentPosition= expressionUI.getSelectionStart();
+            if(currentPosition==0||operatorSet.contains(String.valueOf(mainExpression.charAt(currentPosition-1)))) {
+                mainExpression.replace(expressionUI.getSelectionStart(),expressionUI.getSelectionEnd(),"(");
+                currentPosition++;
+            }
+            else {
+                int countOpening=0;
+                for(int i=0;i<currentPosition;i++) {
+                    if(mainExpression.charAt(i)=='(') countOpening++;
+                    else if (mainExpression.charAt(i)==')') countOpening--;
+                }
+                if(countOpening>0) {
+                    mainExpression.replace(expressionUI.getSelectionStart(),expressionUI.getSelectionEnd(),")");
+                    currentPosition++;
+                }
+                else {
+                    mainExpression.replace(expressionUI.getSelectionStart(),expressionUI.getSelectionEnd(),"(");
+                    currentPosition++;
+                }
+
+            }
+            expressionUI.setText(convertToUI());
+            expressionUI.setSelection(currentPosition);
+        }
+        buttonPressed();
+    }
     private void calculate() {
         mainExpression.setLength(0);
         TextView hint = findViewById(R.id.main_result_hint);
@@ -323,6 +410,8 @@ public class MainActivity extends AppCompatActivity {
                 if(!operatorSet.contains(i)) {
                     numbers.push(i);
                 }
+                //use BigInteger for integer value
+                //make new function
                 else {
                     double b=Double.parseDouble(numbers.pop());
                     double a=Double.parseDouble(numbers.pop());
@@ -345,9 +434,14 @@ public class MainActivity extends AppCompatActivity {
             }
             readyToCalculate=true;
             resultHint = Double.parseDouble(numbers.pop());
-            if(resultHint%1==0&&Math.abs(resultHint)<= 999999999) {
-                long res = (long) resultHint;
-                hint.setText(String.valueOf(res));
+            if(Math.abs(resultHint)<= 999999999) {
+                if(resultHint%1==0) {
+                    long res = (long) resultHint;
+                    hint.setText(String.valueOf(res));
+                }
+                else {
+                    hint.setText(String.valueOf(resultHint));
+                }
             }
              else {
                 hint.setText(df.format(resultHint));
@@ -357,8 +451,9 @@ public class MainActivity extends AppCompatActivity {
             readyToCalculate=false;
             hint.setText(null);
         }
-
-
+    }
+    private boolean isLeftAssociative(char c) {
+        return ((c >= '0' && c <= '9')||c=='.'||c=='√'||c=='e'||c=='('||c=='π');
     }
 
 /*
@@ -371,6 +466,7 @@ public class MainActivity extends AppCompatActivity {
         }
         return length;
     }
+
 */
 
 }

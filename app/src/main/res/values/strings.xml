@@ -18,7 +18,7 @@
     <string name="mul">×</string>
     <string name="divide">÷</string>
     <string name="percent">%</string>
-    <string name="parenthesis">( )</string>
+    <string name="parentheses">( )</string>
     <string name="sqrt">√</string>
     <string name="pi">π</string>
     <string name="power">^</string>
@@ -34,5 +34,7 @@
     <string name="e">e</string>
     <string name="ln">ln</string>
     <string name="log">log</string>
+    <string name="inverse">-1</string>
+    <string name="square">x²</string>
 
 </resources>

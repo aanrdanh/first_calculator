@@ -17,6 +17,7 @@ import com.example.calculatorfirst.R;
 public class CalculatorButtonView extends ConstraintLayout {
     private ImageView buttonBackground;
     private TextView buttonText;
+    private TextView buttonInverse;
     public CalculatorButtonView(Context context) {
         super(context);
         init(context);
@@ -28,11 +29,15 @@ public class CalculatorButtonView extends ConstraintLayout {
     private void init(Context context) {
         inflate(context, R.layout.calculator_button, this);
         buttonBackground = findViewById(R.id.button_back);
-        buttonText = findViewById(R.id.button_text);    }
+        buttonText = findViewById(R.id.button_text);
+        buttonInverse = findViewById(R.id.button_inverse);
+    }
     private void init(Context context, AttributeSet attrs) {
         inflate(context, R.layout.calculator_button, this);
         buttonBackground = findViewById(R.id.button_back);
         buttonText = findViewById(R.id.button_text);
+        buttonInverse=findViewById(R.id.button_inverse);
+
 
         if (attrs != null) {
             try (TypedArray a = context.obtainStyledAttributes(attrs,
@@ -45,6 +50,12 @@ public class CalculatorButtonView extends ConstraintLayout {
                 buttonBackground.setImageResource(imageRes);
                 buttonText.setTextColor(textColor);
                 buttonText.setTextSize(TypedValue.COMPLEX_UNIT_SP,textSize);
+                if(a.getBoolean(R.styleable.CalculatorButtonView_buttonInverse,false)) {
+                    buttonInverse.setVisibility(VISIBLE);
+                }
+                else {
+                    buttonInverse.setVisibility(GONE);
+                }
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -57,5 +68,12 @@ public class CalculatorButtonView extends ConstraintLayout {
 
     public void setButtonText(String content) {
         buttonText.setText(content);
+    }
+
+    public void setButtonInverse(boolean inverse) {
+        if(inverse) {
+            buttonInverse.setVisibility(VISIBLE);
+        }
+        else buttonInverse.setVisibility(GONE);
     }
 }
