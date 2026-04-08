@@ -44,7 +44,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean showingResult = false;
     private boolean readyToCalculate=false;
     CalculatorButtonView numberButtons[]= new CalculatorButtonView[10];
-    String operatorSet="+–×÷√^(";
+    String operatorSet="+–×÷^√(sin(cos(tan(ln(log(exp(!%²";
     EditText expressionUI;
     int currentPosition;
     double resultHint;
@@ -146,7 +146,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 buttonPressed();
-                if(readyToCalculate) calculate();
+                if(readyToCalculate) showResult();
             }
         });
         findViewById(R.id.main_plus).setOnClickListener(new View.OnClickListener() {
@@ -176,7 +176,10 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.main_sqrt).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                insertOperand(getResources().getString(R.string.sqrt));
+                if(isInverse) {
+                    insertOperand("²");
+                }
+                else insertOperand(getResources().getString(R.string.sqrt));
             }
         });
         findViewById(R.id.main_power).setOnClickListener(new View.OnClickListener() {
@@ -224,34 +227,30 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 if(!isInverse) {
                     CalculatorButtonView calculatorButtonView = findViewById(R.id.main_sin);
-                    calculatorButtonView.setButtonInverse("-1");
+                    calculatorButtonView.setButtonText("sin⁻¹");
                     calculatorButtonView = findViewById(R.id.main_cos);
-                    calculatorButtonView.setButtonInverse("-1");
+                    calculatorButtonView.setButtonText("cos⁻¹");
                     calculatorButtonView = findViewById(R.id.main_tan);
-                    calculatorButtonView.setButtonInverse("-1");
+                    calculatorButtonView.setButtonText("tan⁻¹");
                     calculatorButtonView = findViewById(R.id.main_ln);
-                    calculatorButtonView.setButtonInverse("x");
-                    calculatorButtonView.setButtonText("e");
+                    calculatorButtonView.setButtonText("eˣ");
                     calculatorButtonView = findViewById(R.id.main_log);
-                    calculatorButtonView.setButtonText("10");
-                    calculatorButtonView.setButtonInverse("x");
+                    calculatorButtonView.setButtonText("10ˣ");
                     calculatorButtonView = findViewById(R.id.main_sqrt);
                     calculatorButtonView.setButtonText(getResources().getString(R.string.square));
                     isInverse=true;
                 }
                 else {
                     CalculatorButtonView calculatorButtonView = findViewById(R.id.main_sin);
-                    calculatorButtonView.setButtonInverse("");
+                    calculatorButtonView.setButtonText("sin");
                     calculatorButtonView = findViewById(R.id.main_cos);
-                    calculatorButtonView.setButtonInverse("");
+                    calculatorButtonView.setButtonText("cos⁻¹");
                     calculatorButtonView = findViewById(R.id.main_tan);
-                    calculatorButtonView.setButtonInverse("");
+                    calculatorButtonView.setButtonText("tan⁻¹");
                     calculatorButtonView = findViewById(R.id.main_ln);
-                    calculatorButtonView.setButtonInverse("");
                     calculatorButtonView.setButtonText(getResources().getString(R.string.ln));
                     calculatorButtonView = findViewById(R.id.main_log);
                     calculatorButtonView.setButtonText(getResources().getString(R.string.log));
-                    calculatorButtonView.setButtonInverse("");
                     calculatorButtonView = findViewById(R.id.main_sqrt);
                     calculatorButtonView.setButtonText(getResources().getString(R.string.sqrt));
                     isInverse=false;
@@ -267,19 +266,34 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.main_sin).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                insertOperand(getResources().getString(R.string.sin)+"(");
+                if(isInverse) {
+                    insertOperand("arcsin(");
+                }
+                else {
+                    insertOperand(getResources().getString(R.string.sin)+"(");
+                }
             }
         });
         findViewById(R.id.main_cos).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                insertOperand(getResources().getString(R.string.cos)+"(");
+                if(isInverse) {
+                    insertOperand("arccos(");
+                }
+                else {
+                    insertOperand(getResources().getString(R.string.cos)+"(");
+                }
             }
         });
         findViewById(R.id.main_tan).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                insertOperand(getResources().getString(R.string.tan)+"(");
+                if(isInverse) {
+                    insertOperand("arctan(");
+                }
+                else {
+                    insertOperand(getResources().getString(R.string.tan)+"(");
+                }
             }
         });
         findViewById(R.id.main_e).setOnClickListener(new View.OnClickListener() {
@@ -291,13 +305,23 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.main_ln).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                insertOperand(getResources().getString(R.string.ln)+"(");
+                if(isInverse) {
+                    insertOperand("exp(");
+                }
+                else {
+                    insertOperand(getResources().getString(R.string.ln)+"(");
+                }
             }
         });
         findViewById(R.id.main_log).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                insertOperand(getResources().getString(R.string.log)+"(");
+                if(isInverse) {
+                    insertOperand("10^");
+                }
+                else {
+                    insertOperand(getResources().getString(R.string.log)+"(");
+                }
             }
         });
 
@@ -338,7 +362,6 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         }*/
-
         return temp.toString();
     }
     private void insertOperator(String operator) {
@@ -417,7 +440,7 @@ public class MainActivity extends AppCompatActivity {
         }
         buttonPressed();
     }
-    private void calculate() {
+    private void showResult() {
         mainExpression.setLength(0);
         TextView hint = findViewById(R.id.main_result_hint);
         mainExpression.append(hint.getText());
@@ -429,6 +452,10 @@ public class MainActivity extends AppCompatActivity {
     private void buttonPressed() {
         showingResult=false;
         Queue<String> currentExQueue = EquationConverter.infixToPostfix(mainExpression.toString());
+        if(currentExQueue==null) {
+            showError("Wrong Format!");
+            return;
+        }
         Stack<String> numbers = new Stack<>();
         double tempRes;
         TextView hint = findViewById(R.id.main_result_hint);
@@ -437,13 +464,112 @@ public class MainActivity extends AppCompatActivity {
             for(String i: currentExQueue) {
                 if(!operatorSet.contains(i)) {
                     numbers.push(i);
+                    //exception for e
                 }
                 //use BigInteger for integer value
                 //make new function
+                else if ("√(sin(cos(tan(ln(log(exp(!%²".contains(i)) {
+                    double a=Double.parseDouble(numbers.pop());
+                    if(i.contains("√")) {
+                        tempRes = Math.sqrt(a);
+                        numbers.push(String.valueOf(tempRes));
+                    }
+                    else if (i.contains("!")) {
+                        if(a%1!=0) {
+                            showError("Wrong Format!");
+                            return;
+                        }
+                        int b= (int) a;
+                        numbers.push(EquationConverter.factorialLarge(b));
+                    }
+                    else if (i.contains("%")) {
+                        tempRes=a/100;
+                        numbers.push(String.valueOf(tempRes));
+
+                    }
+                    else if (i.contains("²")) {
+                        tempRes=a*a;
+                        numbers.push(String.valueOf(tempRes));
+
+                    }
+                    else if (i.contains("sin")) {
+                        if(i.contains("arc")) {
+                            if(a>1||a<-1) {
+                                showError("Domain Error!");
+                                return;
+                            }
+                            else {
+                                tempRes=Math.asin(a);
+                                numbers.push(String.valueOf(tempRes));
+                            }
+                        }
+                        else {
+                            if(!unitIsRad) {
+                                a=a*Math.PI/180;
+                            }
+                            tempRes=Math.sin(a);
+                            numbers.push(String.valueOf(tempRes));
+                        }
+                    }
+                    else if (i.contains("cos")) {
+                        if(i.contains("arc")) {
+                            if(a>1||a<-1) {
+                                showError("Domain Error!");
+                                return;
+                            }
+                            else {
+                                tempRes=Math.acos(a);
+                                numbers.push(String.valueOf(tempRes));
+                            }
+                        }
+                        else {
+                            if(!unitIsRad) {
+                                a=a*Math.PI/180;
+                            }
+                            tempRes=Math.cos(a);
+                            numbers.push(String.valueOf(tempRes));
+                        }
+                    }
+                    else if (i.contains("tan")) {
+                        if(i.contains("arc")) {
+                            if(a>1||a<-1) {
+                                showError("Domain Error!");
+                                return;
+                            }
+                            else {
+                                tempRes=Math.atan(a);
+                                numbers.push(String.valueOf(tempRes));
+                            }
+                        }
+                        else {
+                            if(!unitIsRad) {
+                                a=a*Math.PI/180;
+                            }
+                            tempRes=Math.tan(a);
+                            numbers.push(String.valueOf(tempRes));
+                        }
+                    }
+                    else if (i.contains("ln")) {
+                        tempRes=Math.log(a);
+                        numbers.push(String.valueOf(tempRes));
+                    }
+                    else if (i.contains("log")) {
+                        tempRes=Math.log10(a);
+                        numbers.push(String.valueOf(tempRes));
+                    }
+                    else if (i.contains("exp")) {
+                        tempRes=Math.exp(a);
+                        numbers.push(String.valueOf(tempRes));
+                    }
+                }
                 else {
                     double b=Double.parseDouble(numbers.pop());
                     double a=Double.parseDouble(numbers.pop());
-                    if(i.contains("+")) {
+                    if(i.contains("^")) {
+                        tempRes=Math.pow(a,b);
+                        numbers.push(String.valueOf(tempRes));
+                    }
+                    else if(i.contains("+")) {
                         tempRes=a+b;
                         numbers.push(String.valueOf(tempRes));
                     } else if (i.contains("–")) {
@@ -483,11 +609,13 @@ public class MainActivity extends AppCompatActivity {
     private boolean isLeftAssociative(char c) {
         return ((c >= '0' && c <= '9')||c=='.'||c=='√'||c=='e'||c=='('||c=='π');
     }
-    public void tokenize(EditText editText) {
+    private void showError(String errorType) {
+    }
+/*    public void tokenize(EditText editText) {
         String content = editText.getText().toString();
         SpannableStringBuilder ssb = new SpannableStringBuilder(content);
 
-        String[] tokens = {"sin(", "cos(", "tan(", "log("};
+        String[] tokens = {"sin(", "cos(", "tan(", "log(","ln("};
 
         for (String token : tokens) {
             int index = content.indexOf(token);
@@ -505,7 +633,7 @@ public class MainActivity extends AppCompatActivity {
         int selectionEnd = editText.getSelectionEnd();
         editText.setText(ssb);
         editText.setSelection(selectionStart, selectionEnd);
-    }
+    }*/
 
 /*
     private int getNumbersLength(int start) {
