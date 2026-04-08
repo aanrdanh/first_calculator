@@ -5,6 +5,8 @@ import static android.view.View.VISIBLE;
 
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.Spannable;
+import android.text.SpannableStringBuilder;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.util.TypedValue;
@@ -24,6 +26,7 @@ import androidx.databinding.DataBindingUtil;
 
 import com.example.calculatorfirst.mechanic.EquationConverter;
 import com.example.calculatorfirst.user_interface.CalculatorButtonView;
+import com.example.calculatorfirst.user_interface.TokenSpan;
 
 import org.w3c.dom.Text;
 
@@ -479,6 +482,29 @@ public class MainActivity extends AppCompatActivity {
     }
     private boolean isLeftAssociative(char c) {
         return ((c >= '0' && c <= '9')||c=='.'||c=='√'||c=='e'||c=='('||c=='π');
+    }
+    public void tokenize(EditText editText) {
+        String content = editText.getText().toString();
+        SpannableStringBuilder ssb = new SpannableStringBuilder(content);
+
+        String[] tokens = {"sin(", "cos(", "tan(", "log("};
+
+        for (String token : tokens) {
+            int index = content.indexOf(token);
+            while (index >= 0) {
+                ssb.setSpan(new TokenSpan(),
+                        index,
+                        index + token.length(),
+                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                index = content.indexOf(token, index + token.length());
+            }
+        }
+
+        // Đặt lại text cho EditText mà không làm mất vị trí con trỏ
+        int selectionStart = editText.getSelectionStart();
+        int selectionEnd = editText.getSelectionEnd();
+        editText.setText(ssb);
+        editText.setSelection(selectionStart, selectionEnd);
     }
 
 /*
