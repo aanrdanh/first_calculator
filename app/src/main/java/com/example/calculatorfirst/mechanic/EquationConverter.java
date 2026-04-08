@@ -1,11 +1,14 @@
 package com.example.calculatorfirst.mechanic;
 
+import android.util.Log;
+
 import java.math.BigInteger;
 import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.Stack;
 
 public class EquationConverter {
+    private static final String TAG="EquationConverter";
     static int priority(char c) {
         //ln log sin cos tan exp
         if(c=='!'||c=='%'||c=='²') return 5;
@@ -27,16 +30,23 @@ public class EquationConverter {
     static boolean isPost(char c) {
         return (("!%²πe)".contains(String.valueOf(c)))||isNumber(c));
     }
+    static boolean isIn(char c) {
+        return (("^÷×+–").contains(String.valueOf(c)));
+    }
+    static boolean isOperator(char c) {
+        return ("!%²^÷×+–√".contains(String.valueOf(c)));
+    }
     public static Queue<String> infixToPostfix(String s) {
         Stack<Character> operators = new Stack<>();
-        StringBuilder preProccesed = new StringBuilder();
+        Stack<String> prefixOperators = new Stack<>();
+        StringBuilder preProcessed = new StringBuilder();
         StringBuilder temp = new StringBuilder();
         Queue<String> resultEquation = new ArrayDeque<>();
         int openingParentheses=0;
         //pre processing
         for(int i=0;i<s.length();i++) {
-            if(i>0&&(s.charAt(i)=='('||s.charAt(i)=='√'||s.charAt(i)=='s'||s.charAt(i)=='c'||s.charAt(i)=='t'||s.charAt(i)=='l')&&isPost(s.charAt(i-1))){
-                preProccesed.append("×");
+            if(i>0&&(s.charAt(i)=='('||s.charAt(i)=='√'||s.charAt(i)=='s'||s.charAt(i)=='c'||s.charAt(i)=='t'||s.charAt(i)=='l'||s.charAt(i)=='e'||s.charAt(i)=='π')&&isPost(s.charAt(i-1))){
+                preProcessed.append("×");
             }
             if(s.charAt(i)=='(') {
                 openingParentheses++;
@@ -52,18 +62,22 @@ public class EquationConverter {
                     return null;
                 }
             }
-            preProccesed.append(s.charAt(i));
+            if(isNumber(s.charAt(i))&&i>0&&isPost(s.charAt(i-1))&&!isNumber(s.charAt(i))) {
+                preProcessed.append("×");
+            }
+            preProcessed.append(s.charAt(i));
         }
         for(int i=0;i<openingParentheses;i++) {
-            preProccesed.append(')');
+            preProcessed.append(')');
         }
+        Log.i(TAG, "infixToPostfix: preproccess "+preProcessed.toString());
         //
-        for(int i=0;i<preProccesed.length();i++) {
-            char c=preProccesed.charAt(i);
+        for(int i=0;i<preProcessed.length();i++) {
+            char c=preProcessed.charAt(i);
             //collect the number as a whole string
             if(isNumber(c)) {
                 temp.append(c);
-                if(i==preProccesed.length()-1) {
+                if(i==preProcessed.length()-1) {
                     resultEquation.add(temp.toString());
                 }
             }
@@ -71,9 +85,22 @@ public class EquationConverter {
                 //the operand ends, add to result
                 if(temp.length()>0) resultEquation.add(temp.toString());
                 temp.setLength(0);
+                //if post operator/ other operand, add directly to queue
+                if(isPost(c)&&c!=')') {
+                    resultEquation.add(String.valueOf(c));
+                }
                 //push ( to stack
                 if (c=='(') {
                     operators.push(c);
+                    int j=i-1;
+                    StringBuilder tempPre = new StringBuilder();
+                    while(j>=0&&!(preProcessed.charAt(j)=='('||isPost(preProcessed.charAt(j))||isIn(preProcessed.charAt(j)))) {
+                        tempPre.insert(0,preProcessed.charAt(j--));
+                    }
+                    if(tempPre.length()>0) {
+                        prefixOperators.push(tempPre.toString());
+                        Log.i("EquationConverter", "infixToPostfix: "+tempPre.toString());
+                    }
                 }
                 //if ), pop until (
                 else if(c==')') {
@@ -81,9 +108,12 @@ public class EquationConverter {
                         resultEquation.add(String.valueOf(operators.pop()));
                     }
                     operators.pop();
+                    if(!prefixOperators.isEmpty()) {
+                        resultEquation.add(prefixOperators.pop());
+                    }
                 }
                 //if operator
-                else {
+                else if(isOperator(c)){
                     while (!operators.isEmpty() && operators.peek()!='(' &&
                             (priority(operators.peek())>priority(c)||
                                     (priority(operators.peek())==priority(c)&&!isRightAssociative(c)))) {

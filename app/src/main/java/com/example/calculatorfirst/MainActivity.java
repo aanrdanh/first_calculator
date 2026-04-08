@@ -46,6 +46,7 @@ public class MainActivity extends AppCompatActivity {
     CalculatorButtonView numberButtons[]= new CalculatorButtonView[10];
     String operatorSet="+–×÷^√(sin(cos(tan(ln(log(exp(!%²";
     EditText expressionUI;
+    TextView hint;
     int currentPosition;
     double resultHint;
     private final StringBuilder mainExpression = new StringBuilder();
@@ -347,6 +348,7 @@ public class MainActivity extends AppCompatActivity {
                 expressionUI.setTextSize(TypedValue.COMPLEX_UNIT_PX,textSizeCloner.getTextSize());
             }
         });
+        hint=findViewById(R.id.main_result_hint);
     }
 
 
@@ -456,15 +458,18 @@ public class MainActivity extends AppCompatActivity {
             showError("Wrong Format!");
             return;
         }
+        for(String i: currentExQueue) {
+            Log.i(TAG, "buttonPressed: "+i);
+        }
         Stack<String> numbers = new Stack<>();
         double tempRes;
-        TextView hint = findViewById(R.id.main_result_hint);
         DecimalFormat df = new DecimalFormat("0.#########E0");
         try {
             for(String i: currentExQueue) {
                 if(!operatorSet.contains(i)) {
                     numbers.push(i);
-                    //exception for e
+                    Log.i(TAG, "buttonPressed: numbers"+i);
+                    //exception for e and pi
                 }
                 //use BigInteger for integer value
                 //make new function
@@ -610,6 +615,7 @@ public class MainActivity extends AppCompatActivity {
         return ((c >= '0' && c <= '9')||c=='.'||c=='√'||c=='e'||c=='('||c=='π');
     }
     private void showError(String errorType) {
+        hint.setText(errorType);
     }
 /*    public void tokenize(EditText editText) {
         String content = editText.getText().toString();
