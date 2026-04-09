@@ -68,8 +68,9 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
         return historyEquations.size();
     }
 
-    public void setHistoryEquations(ArrayList<Equation> equations) {
+    public void refresh(ArrayList<Equation> equations) {
         historyEquations.clear();
         historyEquations.addAll(equations);
+        notifyDataSetChanged();
     }
 }

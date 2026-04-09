@@ -21,6 +21,7 @@ import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.calculatorfirst.history.Equation;
@@ -31,6 +32,7 @@ import com.example.calculatorfirst.user_interface.TokenSpan;
 
 import java.math.BigInteger;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.Queue;
 import java.util.Stack;
 
@@ -38,7 +40,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
     private final String TAG="MainActivity";
     private boolean unitIsRad=true;
     private boolean isInverse=false;
-    private boolean extending=false;
+    private boolean extending=false, showingHistory=false;
     private boolean showingResult = false;
     private boolean readyToCalculate=false;
     CalculatorButtonView numberButtons[]= new CalculatorButtonView[10];
@@ -49,6 +51,8 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
     TextView hint;
     View history;
     RecyclerView recyclerHistory;
+    HistoryAdapter historyAdapter;
+    ArrayList<Equation> historyEquations = new ArrayList<>();
     int currentPosition;
     double resultHint;
     private final StringBuilder mainExpression = new StringBuilder();
@@ -90,6 +94,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 }
             }
         });
+
         //control buttons
         findViewById(R.id.main_ac).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -140,6 +145,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 //if just pressed = -> load the previous expression to the ui
             }
         });
+
         //number buttons
         numberButtons[0]=findViewById(R.id.main_0);
         numberButtons[1]=findViewById(R.id.main_1);
@@ -166,6 +172,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 insertOperand(getResources().getString(R.string.dot));
             }
         });
+
         //operators
         findViewById(R.id.main_equal).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -225,13 +232,13 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 insertOperand(getResources().getString(R.string.percent));
             }
         });
-        //further consideration:check opening from starts
         findViewById(R.id.main_parentheses).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 insertParentheses();
             }
         });
+
         //extensions
         CalculatorButtonView degUnit = findViewById(R.id.main_deg_unit);
         degUnit.setOnClickListener(new View.OnClickListener() {
@@ -269,9 +276,9 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                     CalculatorButtonView calculatorButtonView = findViewById(R.id.main_sin);
                     calculatorButtonView.setButtonText("sin");
                     calculatorButtonView = findViewById(R.id.main_cos);
-                    calculatorButtonView.setButtonText("cos⁻¹");
+                    calculatorButtonView.setButtonText("cos");
                     calculatorButtonView = findViewById(R.id.main_tan);
-                    calculatorButtonView.setButtonText("tan⁻¹");
+                    calculatorButtonView.setButtonText("tan");
                     calculatorButtonView = findViewById(R.id.main_ln);
                     calculatorButtonView.setButtonText(getResources().getString(R.string.ln));
                     calculatorButtonView = findViewById(R.id.main_log);
@@ -377,6 +384,35 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
             }
         });
         hint=findViewById(R.id.main_result_hint);
+
+        //history
+        history=findViewById(R.id.main_history);
+        recyclerHistory=findViewById(R.id.main_history_recycler);
+        historyAdapter = new HistoryAdapter(historyEquations);
+        historyAdapter.setOnItemClickListener(this);
+        recyclerHistory.setAdapter(historyAdapter);
+        recyclerHistory.setLayoutManager(new LinearLayoutManager(this,LinearLayoutManager.VERTICAL,false));
+        findViewById(R.id.main_open_history).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ConstraintSet set = new ConstraintSet();
+                set.clone((ConstraintLayout) findViewById(R.id.main_buttons));
+                if(showingHistory) {
+                    history.setVisibility(GONE);
+                    findViewById(R.id.current_expression).setVisibility(GONE);
+                    set.setDimensionRatio(R.id.main_basic_buttons,"4:5");
+                    set.applyTo(findViewById(R.id.main_buttons));
+                    showingHistory=false;
+                }
+                else {
+                    set.setDimensionRatio(R.id.main_basic_buttons,null);
+                    set.applyTo(findViewById(R.id.main_buttons));
+                    history.setVisibility(VISIBLE);
+                    findViewById(R.id.current_expression).setVisibility(VISIBLE);
+                    showingHistory=true;
+                }
+            }
+        });
     }
     private String convertToUI() {
         StringBuilder temp=new StringBuilder(mainExpression);
@@ -469,8 +505,12 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         calculate();
     }
     private void showResult() {
+        //add old equation to history
+        Equation curEquation = new Equation(mainExpression.toString(),hint.getText().toString());
+        historyEquations.add(curEquation);
+        historyAdapter.refresh(historyEquations);
+        //show result
         mainExpression.setLength(0);
-        TextView hint = findViewById(R.id.main_result_hint);
         mainExpression.append(hint.getText());
         expressionUI.setText(convertToUI());
         expressionUI.setSelection(mainExpression.length());
@@ -724,12 +764,24 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
 
     @Override
     public void onItemClickExpression(Equation equation) {
-
+        Log.i(TAG, "onItemClickExpression: clicked");
+        if(mainExpression.length()==0) {
+            insertOperand(equation.getExpression());
+        }
+        else {
+            insertOperand("("+equation.getExpression()+")");
+        }
     }
 
     @Override
     public void onItemClickResult(Equation equation) {
-
+        Log.i(TAG, "onItemClickResult: clicked");
+        if(mainExpression.length()==0) {
+            insertOperand(equation.getResult());
+        }
+        else {
+            insertOperand("("+equation.getResult()+")");
+        }
     }
 
 /*

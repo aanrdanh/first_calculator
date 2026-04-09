@@ -37,6 +37,9 @@ public class EquationConverter {
     static boolean isOperator(char c) {
         return ("!%²^÷×+–√".contains(String.valueOf(c)));
     }
+    static boolean isOperand(char c) {
+        return (("πe".contains(String.valueOf(c)))||isNumber(c));
+    }
     public static Queue<String> infixToPostfix(String s) {
         Stack<Character> operators = new Stack<>();
         Stack<String> prefixOperators = new Stack<>();
@@ -76,7 +79,7 @@ public class EquationConverter {
         for(int i=0;i<preProcessed.length();i++) {
             char c=preProcessed.charAt(i);
             //collect the number as a whole string
-            if(isNumber(c)) {
+            if(isOperand(c)) {
                 temp.append(c);
                 if(i==preProcessed.length()-1) {
                     resultEquation.add(temp.toString());
@@ -86,16 +89,12 @@ public class EquationConverter {
                 //the operand ends, add to result
                 if(temp.length()>0) resultEquation.add(temp.toString());
                 temp.setLength(0);
-                //if post operator/ other operand, add directly to queue
-                if(isPost(c)&&!("!%²)").contains(String.valueOf(c))) {
-                    resultEquation.add(String.valueOf(c));
-                }
                 //push ( to stack
                 if (c=='(') {
                     operators.push(c);
                     int j=i-1;
                     StringBuilder tempPre = new StringBuilder();
-                    while(j>=0&&!(preProcessed.charAt(j)=='('||isPost(preProcessed.charAt(j))||isIn(preProcessed.charAt(j)))) {
+                    while(j>=0&&!(preProcessed.charAt(j)=='('||isPost(preProcessed.charAt(j))||isIn(preProcessed.charAt(j))||preProcessed.charAt(j)=='√')) {
                         tempPre.insert(0,preProcessed.charAt(j--));
                     }
                     if(tempPre.length()>0) {

@@ -35,7 +35,7 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_chainStyle="packed"
                 android:textColor="@color/white"
-                android:textSize="40sp">
+                android:textSize="35sp">
             </TextView>
             <TextView
                 android:visibility="gone"
