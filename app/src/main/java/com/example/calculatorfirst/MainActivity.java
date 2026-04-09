@@ -4,6 +4,7 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
 import android.app.Activity;
+import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.Spannable;
@@ -31,6 +32,7 @@ import com.example.calculatorfirst.history.Equation;
 import com.example.calculatorfirst.history.HistoryAdapter;
 import com.example.calculatorfirst.history.HistoryManager;
 import com.example.calculatorfirst.mechanic.EquationConverter;
+import com.example.calculatorfirst.mechanic.MathEngine;
 import com.example.calculatorfirst.user_interface.CalculatorButtonView;
 import com.example.calculatorfirst.user_interface.TokenSpan;
 
@@ -74,6 +76,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        this.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         afterCreateActivity();
     }
 
@@ -418,6 +421,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 set.clone((ConstraintLayout) findViewById(R.id.main_buttons));
                 if(showingHistory) {
                     history.setVisibility(GONE);
+                    findViewById(R.id.main_open_history).setBackground(null);
                     if(!extending){
                         findViewById(R.id.current_expression).setVisibility(GONE);
                         set.setDimensionRatio(R.id.main_basic_buttons, "4:5");
@@ -429,6 +433,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                     set.setDimensionRatio(R.id.main_basic_buttons,null);
                     set.applyTo(findViewById(R.id.main_buttons));
                     history.setVisibility(VISIBLE);
+                    findViewById(R.id.main_open_history).setBackgroundResource(R.drawable.circle);
                     findViewById(R.id.current_expression).setVisibility(VISIBLE);
                     showingHistory=true;
                 }
@@ -457,6 +462,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 }
             }
             else if(temp.charAt(i)=='.') {
+                count=0;
                 if(i<temp.length()-1){
                     int j = i + 1;
                     if (temp.charAt(j) == ',') {
@@ -472,6 +478,9 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                         j++;
                     }
                 }
+            }
+            else {
+                count=0;
             }
         }
         mainExpression.setLength(0);
@@ -532,6 +541,13 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                     Log.i(TAG, "insertDot: i=" + i);
                 }
                 if (i >= 0 && mainExpression.charAt(i) == '.') {
+                    return;
+                }
+                i=currentPosition;
+                while (i<mainExpression.length()&&(isNumber(mainExpression.charAt(i))||mainExpression.charAt(i)==',')){
+                    i++;
+                }
+                if(i<mainExpression.length()&&mainExpression.charAt(i)=='.') {
                     return;
                 }
             }
@@ -617,7 +633,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 }
                 //make new function
                 else if (monoOperators.contains(i)) {
-                    Number a=EquationConverter.convertToSmartNumber(operands.pop());
+                    Number a= MathEngine.convertToSmartNumber(operands.pop());
                     if (i.contains("!")) {
                         if(!(a instanceof BigInteger)){
                             showError("Wrong Format!");
@@ -628,7 +644,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                         }
                         else{
                             int b = a.intValue();
-                            operands.push(EquationConverter.factorialLarge(b));
+                            operands.push(MathEngine.factorialLarge(b));
                         }
                     }
                     else if (i.contains("²")) {
@@ -736,8 +752,8 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                     }
                 }
                 else {
-                    Number b=EquationConverter.convertToSmartNumber(operands.pop());
-                    Number a=EquationConverter.convertToSmartNumber(operands.pop());
+                    Number b=MathEngine.convertToSmartNumber(operands.pop());
+                    Number a=MathEngine.convertToSmartNumber(operands.pop());
                     if(i.contains("^")) {
                         tempRes=Math.pow(a.doubleValue(),b.doubleValue());
                         operands.push(String.valueOf(tempRes));

@@ -18,4 +18,5 @@
     <color name="background">#201a18</color>
     <color name="history_back">#2e2222</color>
     <color name="extension">#281e1d</color>
+    <color name="button_mask">#80FFFFFF</color>
 </resources>

@@ -267,7 +267,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/ac"
-                    app:buttonColor="@color/ac_button"
+                    app:buttonColor="@drawable/ac_background"
                     app:buttonTextColor="@color/ac_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_parentheses"
@@ -513,8 +513,9 @@
 
     <ImageView
         android:id="@+id/main_open_history"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:padding="5dp"
         android:contentDescription="history_opener"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
