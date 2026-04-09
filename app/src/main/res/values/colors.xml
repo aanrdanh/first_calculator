@@ -16,5 +16,6 @@
     <color name="number_button">#291f1e</color>
     <color name="number_text">#d0bfbf</color>
     <color name="background">#201a18</color>
+    <color name="history_back">#2e2222</color>
     <color name="extension">#281e1d</color>
 </resources>

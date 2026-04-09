@@ -8,12 +8,26 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
     
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:visibility="visible"
+        android:id="@+id/main_history"
+        android:layout_width="match_parent"
+        android:layout_height="130dp"
+        app:layout_constraintTop_toTopOf="parent"
+        android:background="@color/history_back">
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/main_history_recycler"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="13dp"
+            android:layout_marginStart="13dp"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/main_indicator"
         android:layout_width="match_parent"
         android:layout_height="250dp"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/main_history"
         app:layout_constraintBottom_toTopOf="@id/main_buttons"
         android:layout_marginBottom="10dp"
         android:background="@drawable/indicator">
@@ -44,7 +58,6 @@
             android:maxLines="1"
             android:autoSizeTextType="uniform"
             android:autoSizeMinTextSize="40sp"/>
-
         <TextView
             android:id="@+id/main_result_hint"
             android:layout_width="0dp"
@@ -56,6 +69,14 @@
             android:gravity="end"
             android:textSize="40sp"
             android:textColor="#CCC7B5B5"/>
+        <ImageView
+            android:id="@+id/main_open_history"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            android:layout_margin="16dp"
+            android:src="@color/black"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout

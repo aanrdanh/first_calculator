@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="120dp"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/transparent">
+    <TextView
+        android:id="@+id/history_expression"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:text="@string/ac"
+        android:textColor="#e7dbdb"
+        android:textSize="40sp"
+        android:gravity="end"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/history_result"/>
+    <TextView
+        android:id="@+id/history_result"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:text="@string/ac"
+        android:textColor="#d6c5c5"
+        android:textSize="40sp"
+        android:gravity="end"
+        app:layout_constraintTop_toBottomOf="@id/history_expression"
+        app:layout_constraintBottom_toBottomOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>
