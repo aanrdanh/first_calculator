@@ -2,6 +2,7 @@ package com.example.calculatorfirst.mechanic;
 
 import android.util.Log;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -130,11 +131,21 @@ public class EquationConverter {
         return resultEquation;
     }
     static boolean isNumber(char c) {
-        return ((c>='0'&&c<='9')||c=='.');
+        return ((c>='0'&&c<='9')||c=='.'||c==',');
     }
-    public static double convertToDouble(String s) {
-        return Double.parseDouble(s);
+    public static Number convertToSmartNumber(String input) {
+        BigDecimal bd = new BigDecimal(input);
+
+        // Kiểm tra xem có phần thập phân không
+        if (bd.remainder(BigDecimal.ONE).compareTo(BigDecimal.ZERO) == 0) {
+            // Nếu là số nguyên, chuyển sang BigInteger cho gọn
+            return bd.toBigInteger();
+        } else {
+            // Nếu có phần thập phân, giữ nguyên BigDecimal hoặc chuyển sang Double
+            return bd.doubleValue();
+        }
     }
+
     public static String factorialLarge(int n) {
         BigInteger result = BigInteger.ONE;
         for (int i = 2; i <= n; i++) {

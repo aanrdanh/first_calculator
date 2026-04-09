@@ -10,7 +10,6 @@ import android.text.SpannableStringBuilder;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.util.TypedValue;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -22,16 +21,12 @@ import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.databinding.DataBindingUtil;
 
 import com.example.calculatorfirst.mechanic.EquationConverter;
 import com.example.calculatorfirst.user_interface.CalculatorButtonView;
 import com.example.calculatorfirst.user_interface.TokenSpan;
 
-import org.w3c.dom.Text;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.math.BigInteger;
 import java.text.DecimalFormat;
 import java.util.Queue;
 import java.util.Stack;
@@ -44,7 +39,9 @@ public class MainActivity extends AppCompatActivity {
     private boolean showingResult = false;
     private boolean readyToCalculate=false;
     CalculatorButtonView numberButtons[]= new CalculatorButtonView[10];
-    String operatorSet="+–×÷^√(sin(cos(tan(ln(log(exp(!%²";
+    String monoOperators="√(arcsin(arccos(arctan(ln(log(exp(!%²";
+    String biOperators="+–×÷^";
+    String operatorSet="+–×÷^√(arcsin(arccos(arctan(ln(log(exp(!%²";
     EditText expressionUI;
     TextView hint;
     int currentPosition;
@@ -61,10 +58,10 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        setUpButtons();
+        afterCreateActivity();
     }
 
-    private void setUpButtons() {
+    private void afterCreateActivity() {
         //extension button
         findViewById(R.id.main_extension_button).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -94,25 +91,47 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 mainExpression.delete(0,mainExpression.length());
                 expressionUI.setText(convertToUI());
-                buttonPressed();
+                calculate();
             }
         });
         findViewById(R.id.main_backspace).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 int deleted=0;
+                Editable text = expressionUI.getText();
                 currentPosition=expressionUI.getSelectionEnd();
+                //check if there's span in selection
+                TokenSpan[] spans = text.getSpans(expressionUI.getSelectionStart() - 1, expressionUI.getSelectionStart()+1, TokenSpan.class);
                 if(currentPosition>0&&expressionUI.getSelectionStart()==expressionUI.getSelectionEnd()){
+                    if (spans.length > 0) {
+                        int spanStart = text.getSpanStart(spans[0]);
+                        int spanEnd = text.getSpanEnd(spans[0]);
+                        // Xóa sạch cả vùng mà Token đó chiếm giữ
+                        mainExpression.delete(spanStart, spanEnd);
+                        deleted = spanEnd - spanStart;
+                    }
+                    else {
                     mainExpression.deleteCharAt(currentPosition-1);
                     deleted=1;
+                    }
                 }
                 else {
-                    mainExpression.delete(expressionUI.getSelectionStart(),expressionUI.getSelectionEnd());
-                    deleted=expressionUI.getSelectionEnd()-expressionUI.getSelectionStart();
+                    int deleteStart=expressionUI.getSelectionStart();
+                    if (spans.length > 0) {
+                        int firstSelected=0;
+                        if(text.getSpanEnd(spans[firstSelected])==deleteStart) firstSelected++;
+                        int spanStart = text.getSpanStart(spans[firstSelected]);
+                        int spanEnd = text.getSpanEnd(spans[firstSelected]);
+                        // Xóa sạch cả vùng mà Token đó chiếm giữ
+                        deleteStart=spanStart;
+                        currentPosition=Integer.max(spanEnd,currentPosition);
+                    }
+                    mainExpression.delete(deleteStart,currentPosition);
+                    deleted=currentPosition-deleteStart;
                 }
                 expressionUI.setText(convertToUI());
                 expressionUI.setSelection(currentPosition-deleted);
-                buttonPressed();
+                calculate();
                 //if just pressed = -> load the previous expression to the ui
             }
         });
@@ -146,7 +165,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.main_equal).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                buttonPressed();
+                calculate();
                 if(readyToCalculate) showResult();
             }
         });
@@ -333,7 +352,11 @@ public class MainActivity extends AppCompatActivity {
         expressionUI.addTextChangedListener(new TextWatcher() {
             @Override
             public void afterTextChanged(Editable s) {
-
+                boolean isUpdating=false;
+                if(isUpdating) return;
+                isUpdating=true;
+                tokenize(s);
+                isUpdating=false;
             }
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -350,8 +373,6 @@ public class MainActivity extends AppCompatActivity {
         });
         hint=findViewById(R.id.main_result_hint);
     }
-
-
     private String convertToUI() {
         StringBuilder temp=new StringBuilder(mainExpression);
         //convert all numbers -> numbers with ,
@@ -397,7 +418,7 @@ public class MainActivity extends AppCompatActivity {
         }
         expressionUI.setText(convertToUI());
         expressionUI.setSelection(currentPosition);
-        buttonPressed();
+        calculate();
     }
     private void insertOperand(String operand) {
         if(showingResult&&isLeftAssociative(operand.charAt(operand.length()-1))) {
@@ -408,7 +429,7 @@ public class MainActivity extends AppCompatActivity {
         mainExpression.replace(expressionUI.getSelectionStart(),expressionUI.getSelectionEnd(),operand);
         expressionUI.setText(convertToUI());
         expressionUI.setSelection(currentPosition+=operand.length());
-        buttonPressed();
+        calculate();
     }
     private void insertParentheses () {
         if(showingResult) {
@@ -440,7 +461,7 @@ public class MainActivity extends AppCompatActivity {
             expressionUI.setText(convertToUI());
             expressionUI.setSelection(currentPosition);
         }
-        buttonPressed();
+        calculate();
     }
     private void showResult() {
         mainExpression.setLength(0);
@@ -451,8 +472,10 @@ public class MainActivity extends AppCompatActivity {
         showingResult=true;
         hint.setText(null);
     }
-    private void buttonPressed() {
+    private void calculate() {
+        //button pressed
         showingResult=false;
+        //convert to elements in postfix order
         Queue<String> currentExQueue = EquationConverter.infixToPostfix(mainExpression.toString());
         if(currentExQueue==null) {
             showError("Wrong Format!");
@@ -461,139 +484,186 @@ public class MainActivity extends AppCompatActivity {
         for(String i: currentExQueue) {
             Log.i(TAG, "buttonPressed: "+i);
         }
-        Stack<String> numbers = new Stack<>();
+        Stack<String> operands = new Stack<>();
         double tempRes;
         DecimalFormat df = new DecimalFormat("0.#########E0");
         try {
             for(String i: currentExQueue) {
-                if(!operatorSet.contains(i)) {
-                    numbers.push(i);
-                    Log.i(TAG, "buttonPressed: numbers"+i);
-                    //exception for e and pi
-                }
-                //use BigInteger for integer value
-                //make new function
-                else if ("√(sin(cos(tan(ln(log(exp(!%²".contains(i)) {
-                    double a=Double.parseDouble(numbers.pop());
-                    if(i.contains("√")) {
-                        tempRes = Math.sqrt(a);
-                        numbers.push(String.valueOf(tempRes));
+                //check if operand
+                if(!operatorSet.contains(i)||("e".contains(i))) {
+                    if("e".contains(i)) {
+                        operands.push(String.valueOf(Math.E));
                     }
-                    else if (i.contains("!")) {
-                        if(a%1!=0) {
+                    else if(getResources().getString(R.string.pi).contains(i)) {
+                        operands.push(String.valueOf(Math.PI));
+                    }
+                    else {
+                        operands.push(i);
+                    }
+                    Log.i(TAG, "buttonPressed: number "+i);
+                }
+                //make new function
+                else if (monoOperators.contains(i)) {
+                    Number a=EquationConverter.convertToSmartNumber(operands.pop());
+                    if (i.contains("!")) {
+                        if(!(a instanceof BigInteger)){
                             showError("Wrong Format!");
                             return;
                         }
-                        int b= (int) a;
-                        numbers.push(EquationConverter.factorialLarge(b));
-                    }
-                    else if (i.contains("%")) {
-                        tempRes=a/100;
-                        numbers.push(String.valueOf(tempRes));
-
+                        else if(((BigInteger) a).compareTo(BigInteger.valueOf(100))>0){
+                            showError("Out Of Bound Error!");
+                        }
+                        else{
+                            int b = (int) a;
+                            operands.push(EquationConverter.factorialLarge(b));
+                        }
                     }
                     else if (i.contains("²")) {
-                        tempRes=a*a;
-                        numbers.push(String.valueOf(tempRes));
+                        if(a instanceof BigInteger) {
+                            operands.push(String.valueOf(((BigInteger) a).multiply((BigInteger) a)));
+                        }
+                        else {
+                            tempRes=a.doubleValue()*a.doubleValue();
+                            operands.push(String.valueOf(tempRes));
+                        }
+                    }
+                    else {
+                        tempRes=a.doubleValue();
+                        if(i.contains("√")) {
+                            tempRes = Math.sqrt(tempRes);
+                            operands.push(String.valueOf(tempRes));
+                        }
+                        else if (i.contains("%")) {
+                            tempRes=tempRes/100;
+                            operands.push(String.valueOf(tempRes));
 
-                    }
-                    else if (i.contains("sin")) {
-                        if(i.contains("arc")) {
-                            if(a>1||a<-1) {
-                                showError("Domain Error!");
-                                return;
+                        }
+                        else if (i.contains("sin")) {
+                            Log.i(TAG, "buttonPressed: contains sin");
+                            if(i.contains("arc")) {
+                                Log.i(TAG, "buttonPressed: contains arcsin");
+                                if(tempRes>1||tempRes<-1) {
+                                    showError("Domain Error!");
+                                    return;
+                                }
+                                else {
+                                    tempRes=Math.asin(tempRes);
+                                    if(!unitIsRad) {
+                                        tempRes=tempRes/Math.PI*180;
+                                    }
+                                    operands.push(String.valueOf(tempRes));
+                                }
                             }
                             else {
-                                tempRes=Math.asin(a);
-                                numbers.push(String.valueOf(tempRes));
+                                if(!unitIsRad) {
+                                    tempRes=tempRes*Math.PI/180;
+                                }
+                                tempRes=Math.sin(tempRes);
+                                operands.push(String.valueOf(tempRes));
                             }
                         }
-                        else {
-                            if(!unitIsRad) {
-                                a=a*Math.PI/180;
-                            }
-                            tempRes=Math.sin(a);
-                            numbers.push(String.valueOf(tempRes));
-                        }
-                    }
-                    else if (i.contains("cos")) {
-                        if(i.contains("arc")) {
-                            if(a>1||a<-1) {
-                                showError("Domain Error!");
-                                return;
+                        else if (i.contains("cos")) {
+                            if(i.contains("arc")) {
+                                if(tempRes>1||tempRes<-1) {
+                                    showError("Domain Error!");
+                                    return;
+                                }
+                                else {
+                                    tempRes=Math.acos(tempRes);
+                                    if(!unitIsRad) {
+                                        tempRes=tempRes/Math.PI*180;
+                                    }
+                                    operands.push(String.valueOf(tempRes));
+                                }
                             }
                             else {
-                                tempRes=Math.acos(a);
-                                numbers.push(String.valueOf(tempRes));
+                                if(!unitIsRad) {
+                                    tempRes=tempRes*Math.PI/180;
+                                }
+                                tempRes=Math.cos(tempRes);
+                                operands.push(String.valueOf(tempRes));
                             }
                         }
-                        else {
-                            if(!unitIsRad) {
-                                a=a*Math.PI/180;
-                            }
-                            tempRes=Math.cos(a);
-                            numbers.push(String.valueOf(tempRes));
-                        }
-                    }
-                    else if (i.contains("tan")) {
-                        if(i.contains("arc")) {
-                            if(a>1||a<-1) {
-                                showError("Domain Error!");
-                                return;
+                        else if (i.contains("tan")) {
+                            if(i.contains("arc")) {
+                                if(tempRes>1||tempRes<-1) {
+                                    showError("Domain Error!");
+                                    return;
+                                }
+                                else {
+                                    tempRes=Math.atan(tempRes);
+                                    if(!unitIsRad) {
+                                        tempRes=tempRes/Math.PI*180;
+                                    }
+                                    operands.push(String.valueOf(tempRes));
+                                }
                             }
                             else {
-                                tempRes=Math.atan(a);
-                                numbers.push(String.valueOf(tempRes));
+                                if(!unitIsRad) {
+                                    tempRes=tempRes*Math.PI/180;
+                                }
+                                tempRes=Math.tan(tempRes);
+                                operands.push(String.valueOf(tempRes));
                             }
                         }
-                        else {
-                            if(!unitIsRad) {
-                                a=a*Math.PI/180;
-                            }
-                            tempRes=Math.tan(a);
-                            numbers.push(String.valueOf(tempRes));
+                        else if (i.contains("ln")) {
+                            tempRes=Math.log(tempRes);
+                            operands.push(String.valueOf(tempRes));
                         }
-                    }
-                    else if (i.contains("ln")) {
-                        tempRes=Math.log(a);
-                        numbers.push(String.valueOf(tempRes));
-                    }
-                    else if (i.contains("log")) {
-                        tempRes=Math.log10(a);
-                        numbers.push(String.valueOf(tempRes));
-                    }
-                    else if (i.contains("exp")) {
-                        tempRes=Math.exp(a);
-                        numbers.push(String.valueOf(tempRes));
+                        else if (i.contains("log")) {
+                            tempRes=Math.log10(tempRes);
+                            operands.push(String.valueOf(tempRes));
+                        }
+                        else if (i.contains("exp")) {
+                            tempRes=Math.exp(tempRes);
+                            operands.push(String.valueOf(tempRes));
+                        }
+
                     }
                 }
                 else {
-                    double b=Double.parseDouble(numbers.pop());
-                    double a=Double.parseDouble(numbers.pop());
+                    Number b=EquationConverter.convertToSmartNumber(operands.pop());
+                    Number a=EquationConverter.convertToSmartNumber(operands.pop());
                     if(i.contains("^")) {
-                        tempRes=Math.pow(a,b);
-                        numbers.push(String.valueOf(tempRes));
+                        tempRes=Math.pow(a.doubleValue(),b.doubleValue());
+                        operands.push(String.valueOf(tempRes));
                     }
-                    else if(i.contains("+")) {
-                        tempRes=a+b;
-                        numbers.push(String.valueOf(tempRes));
-                    } else if (i.contains("–")) {
-                        tempRes=a-b;
-                        numbers.push(String.valueOf(tempRes));
+                    else if(a instanceof BigInteger && b instanceof BigInteger){
+                        if(i.contains("+")) {
+                            operands.push(String.valueOf(((BigInteger) a).add((BigInteger)b)));
+                        } else if (i.contains("–")) {
+                            operands.push(String.valueOf(((BigInteger) a).subtract((BigInteger)b)));
+                        }
+                        else if (i.contains("×")) {
+                            operands.push(String.valueOf(((BigInteger) a).multiply((BigInteger)b)));
+                        }
+                        else if (i.contains("÷")) {
+                            tempRes=a.doubleValue()/b.doubleValue();
+                            operands.push(String.valueOf(tempRes));
+                        }
                     }
-                    else if (i.contains("×")) {
-                        tempRes=a*b;
-                        numbers.push(String.valueOf(tempRes));
-                    }
-                    else if (i.contains("÷")) {
-                        tempRes=a/b;
-                        numbers.push(String.valueOf(tempRes));
+                    else {
+                        if(i.contains("+")) {
+                            tempRes=a.doubleValue()+b.doubleValue();
+                            operands.push(String.valueOf(tempRes));
+                        } else if (i.contains("–")) {
+                            tempRes=a.doubleValue()-b.doubleValue();
+                            operands.push(String.valueOf(tempRes));
+                        }
+                        else if (i.contains("×")) {
+                            tempRes=a.doubleValue()*b.doubleValue();
+                            operands.push(String.valueOf(tempRes));
+                        }
+                        else if (i.contains("÷")) {
+                            tempRes=a.doubleValue()/b.doubleValue();
+                            operands.push(String.valueOf(tempRes));
+                        }
                     }
                 }
             }
             readyToCalculate=true;
-            resultHint = Double.parseDouble(numbers.pop());
-            if(Math.abs(resultHint)<= 999999999) {
+            resultHint = Double.parseDouble(operands.pop());
+            if(Math.abs(resultHint)<= 999999999 && Math.abs(resultHint)>=10E-9) {
                 if(resultHint%1==0) {
                     long res = (long) resultHint;
                     hint.setText(String.valueOf(res));
@@ -617,29 +687,34 @@ public class MainActivity extends AppCompatActivity {
     private void showError(String errorType) {
         hint.setText(errorType);
     }
-/*    public void tokenize(EditText editText) {
-        String content = editText.getText().toString();
-        SpannableStringBuilder ssb = new SpannableStringBuilder(content);
+    public void tokenize(Editable editText) {
+        //clear old span to avoid overlapping
+        TokenSpan[] oldSpans = editText.getSpans(0, editText.length(), TokenSpan.class);
+        for (TokenSpan span : oldSpans) editText.removeSpan(span);
 
-        String[] tokens = {"sin(", "cos(", "tan(", "log(","ln("};
+        String content = editText.toString();
+
+        String[] tokens = {
+                "arcsin(", "arccos(", "arctan(",
+                "sinh(", "cosh(", "tanh(",
+                "sin(", "cos(", "tan(", "log(", "ln("
+        };
 
         for (String token : tokens) {
             int index = content.indexOf(token);
             while (index >= 0) {
-                ssb.setSpan(new TokenSpan(),
-                        index,
-                        index + token.length(),
-                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-                index = content.indexOf(token, index + token.length());
+                int end = index + token.length();
+
+                // Áp dụng Span để biến cụm từ thành một "khối"
+                editText.setSpan(new TokenSpan(), index, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+                // Tìm vị trí tiếp theo của từ khóa đó trong chuỗi
+                index = content.indexOf(token, end);
             }
         }
 
         // Đặt lại text cho EditText mà không làm mất vị trí con trỏ
-        int selectionStart = editText.getSelectionStart();
-        int selectionEnd = editText.getSelectionEnd();
-        editText.setText(ssb);
-        editText.setSelection(selectionStart, selectionEnd);
-    }*/
+    }
 
 /*
     private int getNumbersLength(int start) {
