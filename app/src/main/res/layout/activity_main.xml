@@ -515,6 +515,7 @@
         android:id="@+id/main_open_history"
         android:layout_width="30dp"
         android:layout_height="30dp"
+        android:contentDescription="history_opener"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         android:layout_margin="16dp"

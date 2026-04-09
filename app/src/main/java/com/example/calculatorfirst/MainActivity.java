@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.calculatorfirst.history.Equation;
 import com.example.calculatorfirst.history.HistoryAdapter;
+import com.example.calculatorfirst.history.HistoryManager;
 import com.example.calculatorfirst.mechanic.EquationConverter;
 import com.example.calculatorfirst.user_interface.CalculatorButtonView;
 import com.example.calculatorfirst.user_interface.TokenSpan;
@@ -43,6 +44,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
     private boolean extending=false, showingHistory=false;
     private boolean showingResult = false;
     private boolean readyToCalculate=false;
+    private HistoryManager historyManager;
     CalculatorButtonView numberButtons[]= new CalculatorButtonView[10];
     String monoOperators="√(arcsin(arccos(arctan(ln(log(exp(!%²";
     String biOperators="+–×÷^";
@@ -386,6 +388,8 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         hint=findViewById(R.id.main_result_hint);
 
         //history
+        historyManager=new HistoryManager(this);
+        historyEquations.addAll(historyManager.getEquations());
         history=findViewById(R.id.main_history);
         recyclerHistory=findViewById(R.id.main_history_recycler);
         historyAdapter = new HistoryAdapter(historyEquations);
@@ -506,9 +510,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
     }
     private void showResult() {
         //add old equation to history
-        Equation curEquation = new Equation(mainExpression.toString(),hint.getText().toString());
-        historyEquations.add(curEquation);
-        historyAdapter.refresh(historyEquations);
+        updateHistory();
         //show result
         mainExpression.setLength(0);
         mainExpression.append(hint.getText());
@@ -733,7 +735,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
     private void showError(String errorType) {
         hint.setText(errorType);
     }
-    public void tokenize(Editable editText) {
+    private void tokenize(Editable editText) {
         //clear old span to avoid overlapping
         TokenSpan[] oldSpans = editText.getSpans(0, editText.length(), TokenSpan.class);
         for (TokenSpan span : oldSpans) editText.removeSpan(span);
@@ -760,6 +762,12 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         }
 
         // Đặt lại text cho EditText mà không làm mất vị trí con trỏ
+    }
+    private void updateHistory() {
+        Equation curEquation = new Equation(mainExpression.toString(),hint.getText().toString());
+        historyEquations.add(curEquation);
+        historyManager.addEquations(curEquation);
+        historyAdapter.refresh(historyEquations);
     }
 
     @Override
