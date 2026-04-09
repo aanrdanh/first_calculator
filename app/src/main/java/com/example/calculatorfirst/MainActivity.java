@@ -21,7 +21,10 @@ import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.calculatorfirst.history.Equation;
+import com.example.calculatorfirst.history.HistoryAdapter;
 import com.example.calculatorfirst.mechanic.EquationConverter;
 import com.example.calculatorfirst.user_interface.CalculatorButtonView;
 import com.example.calculatorfirst.user_interface.TokenSpan;
@@ -31,7 +34,7 @@ import java.text.DecimalFormat;
 import java.util.Queue;
 import java.util.Stack;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements HistoryAdapter.OnItemClickListener {
     private final String TAG="MainActivity";
     private boolean unitIsRad=true;
     private boolean isInverse=false;
@@ -44,6 +47,8 @@ public class MainActivity extends AppCompatActivity {
     String operatorSet="+–×÷^√(arcsin(arccos(arctan(ln(log(exp(!%²";
     EditText expressionUI;
     TextView hint;
+    View history;
+    RecyclerView recyclerHistory;
     int currentPosition;
     double resultHint;
     private final StringBuilder mainExpression = new StringBuilder();
@@ -521,6 +526,7 @@ public class MainActivity extends AppCompatActivity {
                     else if (i.contains("²")) {
                         if(a instanceof BigInteger) {
                             operands.push(String.valueOf(((BigInteger) a).multiply((BigInteger) a)));
+                            Log.i(TAG, "calculate: instanceof BigInteger square "+a);
                         }
                         else {
                             tempRes=a.doubleValue()*a.doubleValue();
@@ -714,6 +720,16 @@ public class MainActivity extends AppCompatActivity {
         }
 
         // Đặt lại text cho EditText mà không làm mất vị trí con trỏ
+    }
+
+    @Override
+    public void onItemClickExpression(Equation equation) {
+
+    }
+
+    @Override
+    public void onItemClickResult(Equation equation) {
+
     }
 
 /*

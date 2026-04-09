@@ -87,7 +87,7 @@ public class EquationConverter {
                 if(temp.length()>0) resultEquation.add(temp.toString());
                 temp.setLength(0);
                 //if post operator/ other operand, add directly to queue
-                if(isPost(c)&&c!=')') {
+                if(isPost(c)&&!("!%²)").contains(String.valueOf(c))) {
                     resultEquation.add(String.valueOf(c));
                 }
                 //push ( to stack
