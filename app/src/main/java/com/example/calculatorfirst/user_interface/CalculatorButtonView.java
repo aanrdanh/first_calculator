@@ -30,13 +30,11 @@ public class CalculatorButtonView extends ConstraintLayout {
         inflate(context, R.layout.calculator_button, this);
         buttonBackground = findViewById(R.id.button_back);
         buttonText = findViewById(R.id.button_text);
-        buttonInverse = findViewById(R.id.button_inverse);
     }
     private void init(Context context, AttributeSet attrs) {
         inflate(context, R.layout.calculator_button, this);
         buttonBackground = findViewById(R.id.button_back);
         buttonText = findViewById(R.id.button_text);
-        buttonInverse=findViewById(R.id.button_inverse);
 
 
         if (attrs != null) {

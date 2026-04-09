@@ -48,6 +48,7 @@ public class EquationConverter {
         Queue<String> resultEquation = new ArrayDeque<>();
         int openingParentheses=0;
         //pre processing
+        s=s.replace(",","");
         for(int i=0;i<s.length();i++) {
             if(i>0&&(s.charAt(i)=='('||s.charAt(i)=='√'||s.charAt(i)=='s'||s.charAt(i)=='c'||s.charAt(i)=='t'||s.charAt(i)=='l'||s.charAt(i)=='e'||s.charAt(i)=='π')&&isPost(s.charAt(i-1))){
                 preProcessed.append("×");
@@ -66,7 +67,7 @@ public class EquationConverter {
                     return null;
                 }
             }
-            if(isNumber(s.charAt(i))&&i>0&&isPost(s.charAt(i-1))&&!isNumber(s.charAt(i))) {
+            if(isNumber(s.charAt(i))&&i>0&&isPost(s.charAt(i-1))&&!isNumber(s.charAt(i-1))) {
                 preProcessed.append("×");
             }
             preProcessed.append(s.charAt(i));

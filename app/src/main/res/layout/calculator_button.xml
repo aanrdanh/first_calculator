@@ -26,29 +26,12 @@
             android:layout_height="match_parent">
             <TextView
                 android:id="@+id/button_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:gravity="center"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_chainStyle="packed"
                 android:textColor="@color/white"
                 android:textSize="35sp">
             </TextView>
-            <TextView
-                android:visibility="gone"
-                android:id="@+id/button_inverse"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="11sp"
-                android:textColor="@color/number_text"
-                app:layout_constraintTop_toTopOf="@id/button_text"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/button_text"
-                app:layout_constraintHorizontal_bias="0.3"
-                android:elevation="100dp"/>
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.cardview.widget.CardView>

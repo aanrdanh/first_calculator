@@ -3,6 +3,7 @@ package com.example.calculatorfirst;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
+import android.app.Activity;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.Spannable;
@@ -20,7 +21,9 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -47,7 +50,9 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
     private HistoryManager historyManager;
     CalculatorButtonView numberButtons[]= new CalculatorButtonView[10];
     String monoOperators="√(arcsin(arccos(arctan(ln(log(exp(!%²";
-    String biOperators="+–×÷^";
+    String preOperators="√(";
+    String inOperators="+–×÷^";
+    String postOperators="!%²";
     String operatorSet="+–×÷^√(arcsin(arccos(arctan(ln(log(exp(!%²";
     EditText expressionUI;
     TextView hint;
@@ -72,6 +77,12 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         afterCreateActivity();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        hideKeyboard(this);
+    }
+
     private void afterCreateActivity() {
         //extension button
         findViewById(R.id.main_extension_button).setOnClickListener(new View.OnClickListener() {
@@ -81,9 +92,11 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 ConstraintSet set = new ConstraintSet();
                 set.clone((ConstraintLayout) findViewById(R.id.main_buttons));
                 if(extending) {
-                    textView.setText(R.string.extension_down);
-                    set.setDimensionRatio(R.id.main_basic_buttons,"4:5");
-                    set.applyTo(findViewById(R.id.main_buttons));
+                    if(!showingHistory){
+                        textView.setText(R.string.extension_down);
+                        set.setDimensionRatio(R.id.main_basic_buttons, "4:5");
+                        set.applyTo(findViewById(R.id.main_buttons));
+                    }
                     findViewById(R.id.main_extension).setVisibility(GONE);
                     extending=false;
                 }
@@ -103,6 +116,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
             public void onClick(View v) {
                 mainExpression.delete(0,mainExpression.length());
                 expressionUI.setText(convertToUI());
+                currentPosition=0;
                 calculate();
             }
         });
@@ -143,6 +157,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 }
                 expressionUI.setText(convertToUI());
                 expressionUI.setSelection(currentPosition-deleted);
+                currentPosition=expressionUI.getSelectionEnd();
                 calculate();
                 //if just pressed = -> load the previous expression to the ui
             }
@@ -171,7 +186,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         findViewById(R.id.main_dot).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                insertOperand(getResources().getString(R.string.dot));
+                insertDot();
             }
         });
 
@@ -403,9 +418,11 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 set.clone((ConstraintLayout) findViewById(R.id.main_buttons));
                 if(showingHistory) {
                     history.setVisibility(GONE);
-                    findViewById(R.id.current_expression).setVisibility(GONE);
-                    set.setDimensionRatio(R.id.main_basic_buttons,"4:5");
-                    set.applyTo(findViewById(R.id.main_buttons));
+                    if(!extending){
+                        findViewById(R.id.current_expression).setVisibility(GONE);
+                        set.setDimensionRatio(R.id.main_basic_buttons, "4:5");
+                        set.applyTo(findViewById(R.id.main_buttons));
+                    }
                     showingHistory=false;
                 }
                 else {
@@ -419,17 +436,46 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         });
     }
     private String convertToUI() {
+        //remove old ,
         StringBuilder temp=new StringBuilder(mainExpression);
+        for (int i=0;i<temp.length();i++){
+            if(temp.charAt(i)==','){
+                if(i<currentPosition) currentPosition--;
+                temp.deleteCharAt(i);
+            }
+        }
+        int count=0;
         //convert all numbers -> numbers with ,
-/*        for(int i=0;i<temp.length();i++) {
-            if(isNumber(temp.charAt(i))&&(i==0||!isNumber(temp.charAt(i-1)))) {
-                int numberLength = getNumbersLength(i)-1;
-                for(int j=1;j<=numberLength/3;j++) {
-                    temp.insert(i+numberLength-j*3+1,',');
-                    currentPosition++;
+        for(int i=temp.length()-1;i>=0;i--) {
+            if(i>0&&isNumber(temp.charAt(i))&&isNumber(temp.charAt(i-1))) {
+                count++;
+                if(count==3) {
+                    temp.insert(i,",");
+                    count-=3;
+                    if(i<currentPosition) currentPosition++;
+                    Log.i(TAG, "convertToUI: position = "+currentPosition);
                 }
             }
-        }*/
+            else if(temp.charAt(i)=='.') {
+                if(i<temp.length()-1){
+                    int j = i + 1;
+                    if (temp.charAt(j) == ',') {
+                        if (i < currentPosition) currentPosition--;
+                        temp.deleteCharAt(j + 1);
+                        j++;
+                    }
+                    while (isNumber(temp.charAt(j))&&j<temp.length()-1) {
+                        if (temp.charAt(j + 1) == ',') {
+                            if (i < currentPosition) currentPosition--;
+                            temp.deleteCharAt(j + 1);
+                        }
+                        j++;
+                    }
+                }
+            }
+        }
+        mainExpression.setLength(0);
+        mainExpression.append(temp);
         return temp.toString();
     }
     private void insertOperator(String operator) {
@@ -442,7 +488,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 currentPosition++;
             }
         }
-        else if (operatorSet.contains(String.valueOf(mainExpression.charAt(currentPosition-1)))) {
+        else if (inOperators.contains(String.valueOf(mainExpression.charAt(currentPosition-1)))||preOperators.contains(String.valueOf(mainExpression.charAt(currentPosition-1)))) {
             char preOperator = mainExpression.charAt(currentPosition-1);
             Log.i(TAG, "insertOperator: pre operator detected "+preOperator);
             if(!isSub&&preOperator=='–'&&(currentPosition-1==0||operatorSet.contains(String.valueOf(mainExpression.charAt(currentPosition-2))))) {
@@ -453,7 +499,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 mainExpression.replace(expressionUI.getSelectionStart(),expressionUI.getSelectionEnd(),operator);
                 currentPosition++;
             }
-            else if(preOperator!='√'&&preOperator!='(') {
+            else if(!monoOperators.contains(preOperators)) {
                 mainExpression.replace(expressionUI.getSelectionStart()-1,expressionUI.getSelectionEnd(),operator);
             }
         }
@@ -475,6 +521,25 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         expressionUI.setText(convertToUI());
         expressionUI.setSelection(currentPosition+=operand.length());
         calculate();
+    }
+    private void insertDot() {
+        Log.i(TAG, "insertDot: current position="+currentPosition);
+        int i=currentPosition-1;
+        try {
+            if (i >= 0) {
+                while (i>=0&&isNumber(mainExpression.charAt(i))) {
+                    i--;
+                    Log.i(TAG, "insertDot: i=" + i);
+                }
+                if (i >= 0 && mainExpression.charAt(i) == '.') {
+                    return;
+                }
+            }
+            insertOperand(getResources().getString(R.string.dot));
+            calculate();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
     private void insertParentheses () {
         if(showingResult) {
@@ -519,6 +584,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         showingResult=true;
         hint.setText(null);
     }
+    //migrate most to equation converter or some new mechanic class
     private void calculate() {
         //button pressed
         showingResult=false;
@@ -561,7 +627,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                             showError("Out Of Bound Error!");
                         }
                         else{
-                            int b = (int) a;
+                            int b = a.intValue();
                             operands.push(EquationConverter.factorialLarge(b));
                         }
                     }
@@ -711,7 +777,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
             }
             readyToCalculate=true;
             resultHint = Double.parseDouble(operands.pop());
-            if(Math.abs(resultHint)<= 999999999 && Math.abs(resultHint)>=10E-9) {
+            if((Math.abs(resultHint)<= 999999999 && Math.abs(resultHint)>=10E-9) || Math.abs(resultHint)==0) {
                 if(resultHint%1==0) {
                     long res = (long) resultHint;
                     hint.setText(String.valueOf(res));
@@ -769,7 +835,16 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         historyManager.addEquations(curEquation);
         historyAdapter.refresh(historyEquations);
     }
-
+    private boolean isNumber(char c) {
+        return ((c>='0'&&c<='9'));
+    }
+    public static void hideKeyboard(Activity activity) {
+        View view = activity.getCurrentFocus();
+        if (view == null) view = activity.getWindow().getDecorView();
+        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(activity.getWindow(), view);
+        insetsController.hide(WindowInsetsCompat.Type.ime());
+        Log.i("hideKeyboard", "hideKeyboard: hidden");
+    }
     @Override
     public void onItemClickExpression(Equation equation) {
         Log.i(TAG, "onItemClickExpression: clicked");
