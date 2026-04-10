@@ -70,7 +70,6 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
     HistoryAdapter historyAdapter;
     ArrayList<Equation> historyEquations = new ArrayList<>();
     int currentPosition;
-    double resultHint;
     private final StringBuilder mainExpression = new StringBuilder();
 
     @Override
@@ -394,7 +393,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 boolean isUpdating=false;
                 if(isUpdating) return;
                 isUpdating=true;
-                tokenize(s);
+                TokenSpan.tokenize(s);
                 isUpdating=false;
             }
             @Override
@@ -661,14 +660,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                         }
                     }
                     else if (i.contains("²")) {
-                        if(a instanceof BigInteger) {
-                            operands.push(String.valueOf(((BigInteger) a).multiply((BigInteger) a)));
-                            Log.i(TAG, "calculate: instanceof BigInteger square "+a);
-                        }
-                        else {
-                            tempRes=a.doubleValue()*a.doubleValue();
-                            operands.push(String.valueOf(tempRes));
-                        }
+                        operands.push(String.valueOf(MathEngine.square(a)));
                     }
                     else {
                         tempRes=a.doubleValue();
@@ -682,9 +674,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
 
                         }
                         else if (i.contains("sin")) {
-                            Log.i(TAG, "buttonPressed: contains sin");
                             if(i.contains("arc")) {
-                                Log.i(TAG, "buttonPressed: contains arcsin");
                                 if(tempRes>1||tempRes<-1) {
                                     showError("Domain Error!");
                                     return;
@@ -768,56 +758,48 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                     Number b=MathEngine.convertToSmartNumber(operands.pop());
                     Number a=MathEngine.convertToSmartNumber(operands.pop());
                     if(i.contains("^")) {
-                        tempRes=Math.pow(a.doubleValue(),b.doubleValue());
-                        operands.push(String.valueOf(tempRes));
-                    }
-                    else if(a instanceof BigInteger && b instanceof BigInteger){
-                        if(i.contains("+")) {
-                            operands.push(String.valueOf(((BigInteger) a).add((BigInteger)b)));
-                        } else if (i.contains("–")) {
-                            operands.push(String.valueOf(((BigInteger) a).subtract((BigInteger)b)));
+                        if(MathEngine.pow(a,b)!=null) {
+                            operands.push(String.valueOf(MathEngine.pow(a,b)));
                         }
-                        else if (i.contains("×")) {
-                            operands.push(String.valueOf(((BigInteger) a).multiply((BigInteger)b)));
-                        }
-                        else if (i.contains("÷")) {
-                            tempRes=a.doubleValue()/b.doubleValue();
-                            operands.push(String.valueOf(tempRes));
+                        else {
+                            showError("Out Of Bound!");
                         }
                     }
-                    else {
-                        if(i.contains("+")) {
-                            tempRes=a.doubleValue()+b.doubleValue();
-                            operands.push(String.valueOf(tempRes));
-                        } else if (i.contains("–")) {
-                            tempRes=a.doubleValue()-b.doubleValue();
-                            operands.push(String.valueOf(tempRes));
+                    if(i.contains("+")) {
+                        if(MathEngine.add(a,b)!=null) {
+                            operands.push(String.valueOf(MathEngine.add(a,b)));
                         }
-                        else if (i.contains("×")) {
-                            tempRes=a.doubleValue()*b.doubleValue();
-                            operands.push(String.valueOf(tempRes));
+                        else {
+                            showError("Out Of Bound!");
                         }
-                        else if (i.contains("÷")) {
-                            tempRes=a.doubleValue()/b.doubleValue();
-                            operands.push(String.valueOf(tempRes));
+                    }
+                    else if (i.contains("–")) {
+                        if(MathEngine.sub(a,b)!=null) {
+                            operands.push(String.valueOf(MathEngine.sub(a,b)));
+                        }
+                        else {
+                            showError("Out Of Bound!");
+                        }                    }
+                    else if (i.contains("×")) {
+                        if(MathEngine.mul(a,b)!=null) {
+                            operands.push(String.valueOf(MathEngine.mul(a,b)));
+                        }
+                        else {
+                            showError("Out Of Bound!");
+                        }                     }
+                    else if (i.contains("÷")) {
+                        if(MathEngine.div(a,b)!=null) {
+                            operands.push(String.valueOf(MathEngine.div(a,b)));
+                        }
+                        else {
+                            showError("Out Of Bound!");
                         }
                     }
                 }
             }
             readyToCalculate=true;
-            resultHint = Double.parseDouble(operands.pop());
-            if((Math.abs(resultHint)<= 999999999 && Math.abs(resultHint)>=10E-9) || Math.abs(resultHint)==0) {
-                if(resultHint%1==0) {
-                    long res = (long) resultHint;
-                    hint.setText(String.valueOf(res));
-                }
-                else {
-                    hint.setText(String.valueOf(resultHint));
-                }
-            }
-             else {
-                hint.setText(df.format(resultHint));
-            }
+            Number n = MathEngine.convertToSmartNumber(operands.pop());
+            hint.setText(MathEngine.prettyPrint(n));
 
         } catch (Exception e) {
             readyToCalculate=false;
@@ -829,34 +811,6 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
     }
     private void showError(String errorType) {
         hint.setText(errorType);
-    }
-    private void tokenize(Editable editText) {
-        //clear old span to avoid overlapping
-        TokenSpan[] oldSpans = editText.getSpans(0, editText.length(), TokenSpan.class);
-        for (TokenSpan span : oldSpans) editText.removeSpan(span);
-
-        String content = editText.toString();
-
-        String[] tokens = {
-                "arcsin(", "arccos(", "arctan(",
-                "sinh(", "cosh(", "tanh(",
-                "sin(", "cos(", "tan(", "log(", "ln("
-        };
-
-        for (String token : tokens) {
-            int index = content.indexOf(token);
-            while (index >= 0) {
-                int end = index + token.length();
-
-                // Áp dụng Span để biến cụm từ thành một "khối"
-                editText.setSpan(new TokenSpan(), index, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-                // Tìm vị trí tiếp theo của từ khóa đó trong chuỗi
-                index = content.indexOf(token, end);
-            }
-        }
-
-        // Đặt lại text cho EditText mà không làm mất vị trí con trỏ
     }
     private void updateHistory() {
         Equation curEquation = new Equation(mainExpression.toString(),hint.getText().toString());
@@ -874,32 +828,8 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         insetsController.hide(WindowInsetsCompat.Type.ime());
         Log.i("hideKeyboard", "hideKeyboard: hidden");
     }
-    private void viewGoneAnimator(final View view) {
 
-        view.animate()
-                .alpha(0f)
-                .setDuration(500)
-                .setListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        view.setVisibility(View.GONE);
-                    }
-                });
-
-    }
-    private void viewVisibleAnimator(final View view) {
-
-        view.animate()
-                .alpha(1f)
-                .setDuration(500)
-                .setListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        view.setVisibility(View.VISIBLE);
-                    }
-                });
-
-    }
+    //load expression from history
     @Override
     public void onItemClickExpression(Equation equation) {
         Log.i(TAG, "onItemClickExpression: clicked");
@@ -910,7 +840,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
             insertOperand("("+equation.getExpression()+")");
         }
     }
-
+    //load result from history
     @Override
     public void onItemClickResult(Equation equation) {
         Log.i(TAG, "onItemClickResult: clicked");

@@ -44,7 +44,7 @@ public class CalculatorButtonView extends ConstraintLayout {
                 String inverse = a.getString(R.styleable.CalculatorButtonView_buttonInverse);
                 int imageRes = a.getResourceId(R.styleable.CalculatorButtonView_buttonColor, R.color.number_button);
                 int textColor = a.getColor(R.styleable.CalculatorButtonView_buttonTextColor, Color.WHITE);
-                float textSize = a.getFloat(R.styleable.CalculatorButtonView_buttonTextSize,40);
+                float textSize = a.getFloat(R.styleable.CalculatorButtonView_buttonTextSize,30);
                 if (name != null) buttonText.setText(name);
                 buttonBackground.setImageResource(imageRes);
                 buttonText.setTextColor(textColor);
