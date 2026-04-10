@@ -529,6 +529,7 @@
         android:layout_margin="16dp"
         android:src="@drawable/history"/>
     <ImageView
+        android:visibility="gone"
         android:id="@+id/main_open_setting"
         android:layout_width="40dp"
         android:layout_height="40dp"
@@ -540,6 +541,7 @@
         android:background="@drawable/circle_ripple"
         android:src="@drawable/dot"/>
     <androidx.cardview.widget.CardView
+        android:visibility="gone"
         android:layout_width="150dp"
         android:layout_height="wrap_content"
         app:cardCornerRadius="10dp"
