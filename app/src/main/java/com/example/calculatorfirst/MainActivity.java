@@ -8,7 +8,6 @@ import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.Spannable;
-import android.text.SpannableStringBuilder;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.util.TypedValue;
@@ -422,6 +421,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 if(showingHistory) {
                     history.setVisibility(GONE);
                     findViewById(R.id.main_open_history).setBackground(null);
+                    findViewById(R.id.current_expression).setVisibility(GONE);
                     if(!extending){
                         findViewById(R.id.current_expression).setVisibility(GONE);
                         set.setDimensionRatio(R.id.main_basic_buttons, "4:5");
@@ -433,7 +433,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                     set.setDimensionRatio(R.id.main_basic_buttons,null);
                     set.applyTo(findViewById(R.id.main_buttons));
                     history.setVisibility(VISIBLE);
-                    findViewById(R.id.main_open_history).setBackgroundResource(R.drawable.circle);
+                    findViewById(R.id.main_open_history).setBackgroundResource(R.drawable.history_background);
                     findViewById(R.id.current_expression).setVisibility(VISIBLE);
                     showingHistory=true;
                 }
