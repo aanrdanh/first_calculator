@@ -17,7 +17,7 @@ import com.example.calculatorfirst.R;
 public class CalculatorButtonView extends ConstraintLayout {
     private ImageView buttonBackground;
     private TextView buttonText;
-    private TextView buttonInverse;
+    private ImageView buttonRipple;
     public CalculatorButtonView(Context context) {
         super(context);
         init(context);
@@ -30,26 +30,27 @@ public class CalculatorButtonView extends ConstraintLayout {
         inflate(context, R.layout.calculator_button, this);
         buttonBackground = findViewById(R.id.button_back);
         buttonText = findViewById(R.id.button_text);
+        buttonRipple = findViewById(R.id.button_ripple);
     }
     private void init(Context context, AttributeSet attrs) {
         inflate(context, R.layout.calculator_button, this);
         buttonBackground = findViewById(R.id.button_back);
         buttonText = findViewById(R.id.button_text);
-
+        buttonRipple = findViewById(R.id.button_ripple);
 
         if (attrs != null) {
             try (TypedArray a = context.obtainStyledAttributes(attrs,
                     R.styleable.CalculatorButtonView)) {
                 String name = a.getString(R.styleable.CalculatorButtonView_buttonText);
-                String inverse = a.getString(R.styleable.CalculatorButtonView_buttonInverse);
                 int imageRes = a.getResourceId(R.styleable.CalculatorButtonView_buttonColor, R.color.number_button);
                 int textColor = a.getColor(R.styleable.CalculatorButtonView_buttonTextColor, Color.WHITE);
                 float textSize = a.getFloat(R.styleable.CalculatorButtonView_buttonTextSize,30);
+                int rippleRes = a.getResourceId(R.styleable.CalculatorButtonView_buttonRipple,R.drawable.ripple_background);
                 if (name != null) buttonText.setText(name);
                 buttonBackground.setImageResource(imageRes);
                 buttonText.setTextColor(textColor);
                 buttonText.setTextSize(TypedValue.COMPLEX_UNIT_SP,textSize);
-                if(inverse!=null) buttonInverse.setText(inverse);
+                buttonRipple.setImageResource(rippleRes);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -64,7 +65,9 @@ public class CalculatorButtonView extends ConstraintLayout {
         buttonText.setText(content);
     }
 
+/*
     public void setButtonInverse(String content) {
-        buttonText.setText(content);
+        buttonInverse.setText(content);
     }
+*/
 }

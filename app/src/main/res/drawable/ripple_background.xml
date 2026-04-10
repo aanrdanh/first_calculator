@@ -7,9 +7,4 @@
         </shape>
     </item>
 
-    <item android:id="@android:id/background">
-        <shape android:shape="rectangle">
-            <solid android:color="@color/equal_button"/>
-        </shape>
-    </item>
 </ripple>

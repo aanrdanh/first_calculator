@@ -100,7 +100,7 @@
                 android:id="@+id/main_sqrt"
                 app:buttonText="@string/sqrt"
                 app:buttonTextSize="25"
-                app:buttonColor="@drawable/extension_background"
+                app:buttonColor="@color/background"
                 app:buttonTextColor="@color/number_text"
                 android:layout_weight="1"
                 android:layout_width="70dp"
@@ -110,7 +110,7 @@
                 android:id="@+id/main_pi"
                 app:buttonText="@string/pi"
                 app:buttonTextSize="25"
-                app:buttonColor="@drawable/extension_background"
+                app:buttonColor="@color/background"
                 app:buttonTextColor="@color/number_text"
                 android:layout_weight="1"
                 android:layout_width="70dp"
@@ -120,7 +120,7 @@
                 android:id="@+id/main_power"
                 app:buttonText="@string/power"
                 app:buttonTextSize="25"
-                app:buttonColor="@drawable/extension_background"
+                app:buttonColor="@color/background"
                 app:buttonTextColor="@color/number_text"
                 android:layout_weight="1"
                 android:layout_width="70dp"
@@ -130,7 +130,7 @@
                 android:id="@+id/main_factorial"
                 app:buttonText="@string/factorial"
                 app:buttonTextSize="25"
-                app:buttonColor="@drawable/extension_background"
+                app:buttonColor="@color/background"
                 app:buttonTextColor="@color/number_text"
                 android:layout_weight="1"
                 android:layout_width="70dp"
@@ -161,7 +161,7 @@
                     android:id="@+id/main_deg_unit"
                     app:buttonText="@string/rad"
                     app:buttonTextSize="25"
-                    app:buttonColor="@drawable/extension_background"
+                    app:buttonColor="@color/background"
                     app:buttonTextColor="@color/number_text"
                     android:layout_weight="1"
                     android:layout_width="70dp"
@@ -171,7 +171,7 @@
                     android:id="@+id/main_sin"
                     app:buttonText="@string/sin"
                     app:buttonTextSize="25"
-                    app:buttonColor="@drawable/extension_background"
+                    app:buttonColor="@color/background"
                     app:buttonTextColor="@color/number_text"
                     android:layout_weight="1"
                     android:layout_width="70dp"
@@ -181,7 +181,7 @@
                     android:id="@+id/main_cos"
                     app:buttonText="@string/cos"
                     app:buttonTextSize="25"
-                    app:buttonColor="@drawable/extension_background"
+                    app:buttonColor="@color/background"
                     app:buttonTextColor="@color/number_text"
                     android:layout_weight="1"
                     android:layout_width="70dp"
@@ -191,7 +191,7 @@
                     android:id="@+id/main_tan"
                     app:buttonText="@string/tan"
                     app:buttonTextSize="25"
-                    app:buttonColor="@drawable/extension_background"
+                    app:buttonColor="@color/background"
                     app:buttonTextColor="@color/number_text"
                     android:layout_weight="1"
                     android:layout_width="70dp"
@@ -210,7 +210,7 @@
                     android:id="@+id/main_inverse"
                     app:buttonText="@string/inv"
                     app:buttonTextSize="25"
-                    app:buttonColor="@drawable/extension_background"
+                    app:buttonColor="@color/background"
                     app:buttonTextColor="@color/number_text"
                     android:layout_weight="1"
                     android:layout_width="70dp"
@@ -220,7 +220,7 @@
                     android:id="@+id/main_e"
                     app:buttonText="@string/e"
                     app:buttonTextSize="25"
-                    app:buttonColor="@drawable/extension_background"
+                    app:buttonColor="@color/background"
                     app:buttonTextColor="@color/number_text"
                     android:layout_weight="1"
                     android:layout_width="70dp"
@@ -230,7 +230,7 @@
                     android:id="@+id/main_ln"
                     app:buttonText="@string/ln"
                     app:buttonTextSize="25"
-                    app:buttonColor="@drawable/extension_background"
+                    app:buttonColor="@color/background"
                     app:buttonTextColor="@color/number_text"
                     android:layout_weight="1"
                     android:layout_width="70dp"
@@ -240,7 +240,7 @@
                     android:id="@+id/main_log"
                     app:buttonText="@string/log"
                     app:buttonTextSize="25"
-                    app:buttonColor="@drawable/extension_background"
+                    app:buttonColor="@color/background"
                     app:buttonTextColor="@color/number_text"
                     android:layout_weight="1"
                     android:layout_width="70dp"
@@ -272,7 +272,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/ac"
-                    app:buttonColor="@drawable/ac_background"
+                    app:buttonColor="@color/ac_button"
                     app:buttonTextColor="@color/ac_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_parentheses"
@@ -280,7 +280,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:layout_margin="3dp"
-                    app:buttonColor="@drawable/operator_background"
+                    app:buttonColor="@color/operator"
                     app:buttonTextColor="@color/equal_text">
                     <TextView
                         android:layout_width="match_parent"
@@ -299,7 +299,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/percent"
-                    app:buttonColor="@drawable/operator_background"
+                    app:buttonColor="@color/operator"
                     app:buttonTextColor="@color/equal_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_divide"
@@ -308,7 +308,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/divide"
-                    app:buttonColor="@drawable/operator_background"
+                    app:buttonColor="@color/operator"
                     app:buttonTextColor="@color/equal_text"/>
             </LinearLayout>
             <LinearLayout
@@ -325,7 +325,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/seven"
-                    app:buttonColor="@drawable/number_background"
+                    app:buttonColor="@color/number_button"
                     app:buttonTextColor="@color/number_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_8"
@@ -334,7 +334,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/eight"
-                    app:buttonColor="@drawable/number_background"
+                    app:buttonColor="@color/number_button"
                     app:buttonTextColor="@color/number_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_9"
@@ -343,7 +343,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/nine"
-                    app:buttonColor="@drawable/number_background"
+                    app:buttonColor="@color/number_button"
                     app:buttonTextColor="@color/number_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_multi"
@@ -352,7 +352,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/mul"
-                    app:buttonColor="@drawable/operator_background"
+                    app:buttonColor="@color/operator"
                     app:buttonTextColor="@color/equal_text"/>
             </LinearLayout>
             <LinearLayout
@@ -369,7 +369,7 @@
                     android:layout_height="match_parent"
                     android:layout_margin="3dp"
                     android:layout_weight="1"
-                    app:buttonColor="@drawable/number_background"
+                    app:buttonColor="@color/number_button"
                     app:buttonText="@string/four"
                     app:buttonTextColor="@color/number_text" />
 
@@ -380,7 +380,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/five"
-                    app:buttonColor="@drawable/number_background"
+                    app:buttonColor="@color/number_button"
                     app:buttonTextColor="@color/number_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_6"
@@ -389,7 +389,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/six"
-                    app:buttonColor="@drawable/number_background"
+                    app:buttonColor="@color/number_button"
                     app:buttonTextColor="@color/number_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_sub"
@@ -398,7 +398,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/sub"
-                    app:buttonColor="@drawable/operator_background"
+                    app:buttonColor="@color/operator"
                     app:buttonTextColor="@color/equal_text"/>
             </LinearLayout>
             <LinearLayout
@@ -415,7 +415,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/one"
-                    app:buttonColor="@drawable/number_background"
+                    app:buttonColor="@color/number_button"
                     app:buttonTextColor="@color/number_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_2"
@@ -424,7 +424,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/two"
-                    app:buttonColor="@drawable/number_background"
+                    app:buttonColor="@color/number_button"
                     app:buttonTextColor="@color/number_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_3"
@@ -433,7 +433,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/three"
-                    app:buttonColor="@drawable/number_background"
+                    app:buttonColor="@color/number_button"
                     app:buttonTextColor="@color/number_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_plus"
@@ -442,7 +442,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/add"
-                    app:buttonColor="@drawable/operator_background"
+                    app:buttonColor="@color/operator"
                     app:buttonTextColor="@color/equal_text"/>
             </LinearLayout>
             <LinearLayout
@@ -459,7 +459,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/zero"
-                    app:buttonColor="@drawable/number_background"
+                    app:buttonColor="@color/number_button"
                     app:buttonTextColor="@color/number_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_dot"
@@ -468,7 +468,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/dot"
-                    app:buttonColor="@drawable/number_background"
+                    app:buttonColor="@color/number_button"
                     app:buttonTextColor="@color/number_text"/>
                 <com.example.calculatorfirst.user_interface.CalculatorButtonView
                     android:id="@+id/main_backspace"
@@ -476,7 +476,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:layout_margin="3dp"
-                    app:buttonColor="@drawable/number_background">
+                    app:buttonColor="@color/number_button">
                     <ImageView
                         android:layout_width="50dp"
                         android:layout_height="50dp"
@@ -493,7 +493,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/equal"
-                    app:buttonColor="@drawable/equal_background"
+                    app:buttonColor="@color/equal_button"
                     app:buttonTextColor="@color/equal_text"/>
             </LinearLayout>
         </LinearLayout>
@@ -504,7 +504,7 @@
             android:layout_marginEnd="10dp"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:buttonColor="@drawable/extension_button_background"
+            app:buttonColor="@color/extension"
             app:buttonTextColor="@color/number_text">
             <TextView
                 android:id="@+id/main_extension_button_direction"
@@ -528,4 +528,51 @@
         app:layout_constraintLeft_toLeftOf="parent"
         android:layout_margin="16dp"
         android:src="@drawable/history"/>
+    <ImageView
+        android:id="@+id/main_open_setting"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:padding="5dp"
+        android:contentDescription="history_opener"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        android:layout_margin="16dp"
+        android:background="@drawable/circle_ripple"
+        android:src="@drawable/dot"/>
+    <androidx.cardview.widget.CardView
+        android:layout_width="150dp"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="10dp"
+        android:backgroundTint="@color/background"
+        app:layout_constraintTop_toBottomOf="@id/main_open_setting"
+        app:layout_constraintRight_toLeftOf="@id/main_open_setting">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/ac"
+                android:textColor="@color/white"
+                android:layout_margin="10dp"
+                android:background="@drawable/ripple_background"
+                android:textSize="20sp"/>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/ac"
+                android:textColor="@color/white"
+                android:layout_marginStart="10dp"
+                android:textSize="20sp"/>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/ac"
+                android:textColor="@color/white"
+                android:layout_marginStart="10dp"
+                android:textSize="20sp"/>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

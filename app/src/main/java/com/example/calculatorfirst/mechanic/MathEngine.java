@@ -113,6 +113,10 @@ public class MathEngine {
         else if(String.valueOf(n.doubleValue()).length()<10) {
             return String.valueOf(n.doubleValue());
         }
+        else if(Math.log10(n.doubleValue())<3.5) {
+            DecimalFormat df = new DecimalFormat("0.#########");
+            return df.format(n);
+        }
         DecimalFormat df = new DecimalFormat("0.#########E0");
         return df.format(n);
     }

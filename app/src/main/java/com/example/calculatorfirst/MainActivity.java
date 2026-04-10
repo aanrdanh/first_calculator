@@ -451,6 +451,14 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
                 }
             }
         });
+
+        //setting
+        findViewById(R.id.main_open_setting).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+            }
+        });
     }
     private String convertToUI() {
         //remove old ,

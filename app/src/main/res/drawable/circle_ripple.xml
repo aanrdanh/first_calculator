@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/button_mask">
+    <item android:id="@android:id/background">
+        <shape android:shape="oval">
+            <size android:width="100dp" android:height="100dp" />
+        </shape>
+    </item>
+
+</ripple>
