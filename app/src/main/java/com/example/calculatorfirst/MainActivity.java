@@ -3,15 +3,23 @@ package com.example.calculatorfirst;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.app.Activity;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.Spannable;
 import android.text.TextWatcher;
+import android.transition.AutoTransition;
+import android.transition.Slide;
+import android.transition.TransitionManager;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.EditText;
 import android.widget.TextView;
 
@@ -418,23 +426,28 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
             public void onClick(View v) {
                 ConstraintSet set = new ConstraintSet();
                 set.clone((ConstraintLayout) findViewById(R.id.main_buttons));
+                AutoTransition transition = new AutoTransition();
+                View currentExpression=findViewById(R.id.current_expression);
                 if(showingHistory) {
+                    currentExpression.setVisibility(GONE);
+                    transition.setDuration(300);
+                    TransitionManager.beginDelayedTransition(findViewById(android.R.id.content), transition);
                     history.setVisibility(GONE);
                     findViewById(R.id.main_open_history).setBackground(null);
-                    findViewById(R.id.current_expression).setVisibility(GONE);
                     if(!extending){
-                        findViewById(R.id.current_expression).setVisibility(GONE);
                         set.setDimensionRatio(R.id.main_basic_buttons, "4:5");
                         set.applyTo(findViewById(R.id.main_buttons));
                     }
                     showingHistory=false;
                 }
                 else {
+                    transition.setDuration(300);
+                    TransitionManager.beginDelayedTransition(findViewById(android.R.id.content), transition);
                     set.setDimensionRatio(R.id.main_basic_buttons,null);
                     set.applyTo(findViewById(R.id.main_buttons));
                     history.setVisibility(VISIBLE);
                     findViewById(R.id.main_open_history).setBackgroundResource(R.drawable.history_background);
-                    findViewById(R.id.current_expression).setVisibility(VISIBLE);
+                    currentExpression.setVisibility(VISIBLE);
                     showingHistory=true;
                 }
             }
@@ -860,6 +873,32 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(activity.getWindow(), view);
         insetsController.hide(WindowInsetsCompat.Type.ime());
         Log.i("hideKeyboard", "hideKeyboard: hidden");
+    }
+    private void viewGoneAnimator(final View view) {
+
+        view.animate()
+                .alpha(0f)
+                .setDuration(500)
+                .setListener(new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        view.setVisibility(View.GONE);
+                    }
+                });
+
+    }
+    private void viewVisibleAnimator(final View view) {
+
+        view.animate()
+                .alpha(1f)
+                .setDuration(500)
+                .setListener(new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        view.setVisibility(View.VISIBLE);
+                    }
+                });
+
     }
     @Override
     public void onItemClickExpression(Equation equation) {
