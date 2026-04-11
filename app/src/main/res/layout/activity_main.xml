@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
-    android:background="#201a18"
+    android:background="@color/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".MainActivity">
@@ -529,23 +529,23 @@
         android:layout_margin="16dp"
         android:src="@drawable/history"/>
     <ImageView
-        android:visibility="gone"
+        android:visibility="visible"
         android:id="@+id/main_open_setting"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:padding="5dp"
-        android:contentDescription="history_opener"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         android:layout_margin="16dp"
         android:background="@drawable/circle_ripple"
         android:src="@drawable/dot"/>
     <androidx.cardview.widget.CardView
+        android:id="@+id/main_setting"
         android:visibility="gone"
         android:layout_width="150dp"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="10dp"
-        android:backgroundTint="@color/background"
+        app:cardCornerRadius="15dp"
+        android:backgroundTint="#504444"
         app:layout_constraintTop_toBottomOf="@id/main_open_setting"
         app:layout_constraintRight_toLeftOf="@id/main_open_setting">
         <LinearLayout
@@ -553,27 +553,50 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
             <TextView
+                android:id="@+id/main_setting_history"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/ac"
-                android:textColor="@color/white"
-                android:layout_margin="10dp"
+                android:text="@string/history"
+                android:textColor="#e8dada"
+                android:padding="10dp"
                 android:background="@drawable/ripple_background"
-                android:textSize="20sp"/>
+                android:textSize="17sp"/>
             <TextView
+                android:id="@+id/main_setting_theme"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/ac"
-                android:textColor="@color/white"
-                android:layout_marginStart="10dp"
-                android:textSize="20sp"/>
+                android:text="@string/choose_theme"
+                android:textColor="#e8dada"
+                android:padding="10dp"
+                android:background="@drawable/ripple_background"
+                android:textSize="17sp"/>
             <TextView
+                android:id="@+id/main_setting_privacy"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/ac"
-                android:textColor="@color/white"
-                android:layout_marginStart="10dp"
-                android:textSize="20sp"/>
+                android:text="@string/privacy"
+                android:textColor="#e8dada"
+                android:padding="10dp"
+                android:background="@drawable/ripple_background"
+                android:textSize="17sp"/>
+            <TextView
+                android:id="@+id/main_setting_feedback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/feedback"
+                android:textColor="#e8dada"
+                android:padding="10dp"
+                android:background="@drawable/ripple_background"
+                android:textSize="17sp"/>
+            <TextView
+                android:id="@+id/main_setting_help"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/help"
+                android:textColor="#e8dada"
+                android:padding="10dp"
+                android:background="@drawable/ripple_background"
+                android:textSize="17sp"/>
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 

@@ -37,4 +37,12 @@
     <string name="inverse">-1²</string>
     <string name="square">x²</string>
     <string name="current_expression">Current Expression</string>
+    <string name="history">History</string>
+    <string name="choose_theme">Choose Theme</string>
+    <string name="privacy">Privacy Policy</string>
+    <string name="feedback">Send Feedback</string>
+    <string name="help">Help</string>
+    <string name="classic">Classic</string>
+    <string name="green">Green</string>
+    <string name="amber">Amber</string>
 </resources>

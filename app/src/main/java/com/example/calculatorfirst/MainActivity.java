@@ -6,7 +6,9 @@ import static android.view.View.VISIBLE;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.Spannable;
@@ -21,7 +23,9 @@ import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -40,6 +44,7 @@ import com.example.calculatorfirst.history.HistoryAdapter;
 import com.example.calculatorfirst.history.HistoryManager;
 import com.example.calculatorfirst.mechanic.EquationConverter;
 import com.example.calculatorfirst.mechanic.MathEngine;
+import com.example.calculatorfirst.theme.ChooseThemeActivity;
 import com.example.calculatorfirst.user_interface.CalculatorButtonView;
 import com.example.calculatorfirst.user_interface.TokenSpan;
 
@@ -90,6 +95,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
     protected void onResume() {
         super.onResume();
         hideKeyboard(this);
+        setTheme();
     }
 
     private void afterCreateActivity() {
@@ -456,7 +462,50 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         findViewById(R.id.main_open_setting).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
+                View mainSetting = findViewById(R.id.main_setting);
+                if(mainSetting.getVisibility()==VISIBLE) {
+                    mainSetting.setVisibility(GONE);
+                }
+                else {
+                    mainSetting.setVisibility(VISIBLE);
+                }
+            }
+        });
+        findViewById(R.id.main_setting_history).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                findViewById(R.id.main_setting).setVisibility(GONE);
+                findViewById(R.id.main_open_history).callOnClick();
+            }
+        });
+        findViewById(R.id.main_setting_theme).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                findViewById(R.id.main_setting).setVisibility(GONE);
+                Intent intent = new Intent(MainActivity.this, ChooseThemeActivity.class);
+                startActivity(intent);
+            }
+        });
+        findViewById(R.id.main_setting_privacy).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                findViewById(R.id.main_setting).setVisibility(GONE);
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.hbomax.com/privacy"));
+                startActivity(intent);
+            }
+        });
+        findViewById(R.id.main_setting_feedback).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                findViewById(R.id.main_setting).setVisibility(GONE);
+                Toast.makeText(getApplicationContext(), "Thanks for you feedback!", Toast.LENGTH_SHORT).show();
+            }
+        });
+        findViewById(R.id.main_setting_help).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                findViewById(R.id.main_setting).setVisibility(GONE);
+                Toast.makeText(getApplicationContext(), "Help arrived!", Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -835,6 +884,52 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(activity.getWindow(), view);
         insetsController.hide(WindowInsetsCompat.Type.ime());
         Log.i("hideKeyboard", "hideKeyboard: hidden");
+    }
+    public void setTheme() {
+        View background,indicator;
+        ImageView history,setting;
+        CalculatorButtonView operators[]=new CalculatorButtonView[6];
+        CalculatorButtonView numbers[]=new CalculatorButtonView[12];
+        CalculatorButtonView extensions[]=new CalculatorButtonView[12];
+        CalculatorButtonView ac,equal,extension_button;
+        background=findViewById(R.id.main);
+        indicator=findViewById(R.id.main_indicator);
+        operators[0]=findViewById(R.id.main_parentheses);
+        operators[1]=findViewById(R.id.main_percent);
+        operators[2]=findViewById(R.id.main_divide);
+        operators[3]=findViewById(R.id.main_multi);
+        operators[4]=findViewById(R.id.main_sub);
+        operators[5]=findViewById(R.id.main_plus);
+        numbers[0]=findViewById(R.id.main_0);
+        numbers[1]=findViewById(R.id.main_1);
+        numbers[2]=findViewById(R.id.main_2);
+        numbers[3]=findViewById(R.id.main_3);
+        numbers[4]=findViewById(R.id.main_4);
+        numbers[5]=findViewById(R.id.main_5);
+        numbers[6]=findViewById(R.id.main_6);
+        numbers[7]=findViewById(R.id.main_7);
+        numbers[8]=findViewById(R.id.main_8);
+        numbers[9]=findViewById(R.id.main_9);
+        numbers[10]=findViewById(R.id.main_dot);
+        numbers[11]=findViewById(R.id.main_backspace);
+        extension_button=findViewById(R.id.main_extension_button);
+        ac=findViewById(R.id.main_ac);
+        equal=findViewById(R.id.main_equal);
+        extensions[0]=findViewById(R.id.main_sqrt);
+        extensions[1]=findViewById(R.id.main_pi);
+        extensions[2]=findViewById(R.id.main_power);
+        extensions[3]=findViewById(R.id.main_factorial);
+        extensions[4]=findViewById(R.id.main_deg_unit);
+        extensions[5]=findViewById(R.id.main_sin);
+        extensions[6]=findViewById(R.id.main_cos);
+        extensions[7]=findViewById(R.id.main_tan);
+        extensions[8]=findViewById(R.id.main_inverse);
+        extensions[9]=findViewById(R.id.main_e);
+        extensions[10]=findViewById(R.id.main_ln);
+        extensions[11]=findViewById(R.id.main_log);
+        history=findViewById(R.id.main_open_history);
+        setting=findViewById(R.id.main_open_setting);
+        ChooseThemeActivity.chooseTheme(this,ChooseThemeActivity.currentTheme,ac,equal,extension_button,operators,numbers,extensions,background,indicator,history,setting);
     }
 
     //load expression from history

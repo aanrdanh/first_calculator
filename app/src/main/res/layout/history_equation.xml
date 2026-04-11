@@ -14,7 +14,7 @@
         android:gravity="end"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/history_result"
-        android:background="#4f4544"
+        android:background="#80FFFFFF"
         android:paddingEnd="13dp"
         android:paddingStart="13dp"/>
     <TextView

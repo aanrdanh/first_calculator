@@ -7,7 +7,9 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="button_mask">#80FFFFFF</color>
     <color name="transparent">#00000000</color>
+
     <color name="ac_button">#5e4620</color>
     <color name="ac_text">#f7dcb5</color>
     <color name="equal_button">#71373c</color>
@@ -18,5 +20,29 @@
     <color name="background">#201a18</color>
     <color name="history_back">#2e2222</color>
     <color name="extension">#281e1d</color>
-    <color name="button_mask">#80FFFFFF</color>
+    <color name="indicator">#3a2a2a</color>
+
+    <color name="ac_button2">#353535</color>
+    <color name="ac_text2">#fafafa</color>
+    <color name="equal_button2">#3c6e71</color>
+    <color name="equal_text2">#f2f5f5</color>
+    <color name="operator2">#3c6e71</color>
+    <color name="number_button2">#fafafa</color>
+    <color name="number_text2">#363636</color>
+    <color name="background2">#f0efef</color>
+    <color name="history_back2">#6f9395</color>
+    <color name="extension2">#FFFFFF</color>
+    <color name="indicator2">#fafafa</color>
+
+    <color name="ac_button3">#e49e7e</color>
+    <color name="ac_text3">#352d2a</color>
+    <color name="equal_button3">#e5a17f</color>
+    <color name="equal_text3">#000000</color>
+    <color name="operator3">#97877f</color>
+    <color name="number_button3">#dfd9d4</color>
+    <color name="number_text3">#352d2a</color>
+    <color name="background3">#a89f94</color>
+    <color name="history_back3">#a89f94</color>
+    <color name="extension3">#D1C9B6</color>
+    <color name="indicator3">#a89085</color>
 </resources>
