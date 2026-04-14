@@ -887,7 +887,7 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
     }
     public void setTheme() {
         View background,indicator;
-        ImageView history,setting;
+        ImageView historyb,setting;
         CalculatorButtonView operators[]=new CalculatorButtonView[6];
         CalculatorButtonView numbers[]=new CalculatorButtonView[12];
         CalculatorButtonView extensions[]=new CalculatorButtonView[12];
@@ -927,9 +927,9 @@ public class MainActivity extends AppCompatActivity implements HistoryAdapter.On
         extensions[9]=findViewById(R.id.main_e);
         extensions[10]=findViewById(R.id.main_ln);
         extensions[11]=findViewById(R.id.main_log);
-        history=findViewById(R.id.main_open_history);
+        historyb=findViewById(R.id.main_open_history);
         setting=findViewById(R.id.main_open_setting);
-        ChooseThemeActivity.chooseTheme(this,ChooseThemeActivity.currentTheme,ac,equal,extension_button,operators,numbers,extensions,background,indicator,history,setting);
+        ChooseThemeActivity.chooseTheme(this,ChooseThemeActivity.currentTheme,ac,equal,extension_button,operators,numbers,extensions,background,history,indicator,historyb,setting);
     }
 
     //load expression from history

@@ -308,6 +308,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/divide"
+                    app:buttonTextSize="35"
                     app:buttonColor="@color/operator"
                     app:buttonTextColor="@color/equal_text"/>
             </LinearLayout>
@@ -352,6 +353,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/mul"
+                    app:buttonTextSize="35"
                     app:buttonColor="@color/operator"
                     app:buttonTextColor="@color/equal_text"/>
             </LinearLayout>
@@ -398,6 +400,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/sub"
+                    app:buttonTextSize="35"
                     app:buttonColor="@color/operator"
                     app:buttonTextColor="@color/equal_text"/>
             </LinearLayout>
@@ -442,6 +445,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/add"
+                    app:buttonTextSize="35"
                     app:buttonColor="@color/operator"
                     app:buttonTextColor="@color/equal_text"/>
             </LinearLayout>
@@ -493,6 +497,7 @@
                     android:layout_weight="1"
                     android:layout_margin="3dp"
                     app:buttonText="@string/equal"
+                    app:buttonTextSize="35"
                     app:buttonColor="@color/equal_button"
                     app:buttonTextColor="@color/equal_text"/>
             </LinearLayout>

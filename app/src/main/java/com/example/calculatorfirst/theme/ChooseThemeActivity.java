@@ -16,7 +16,7 @@ import com.example.calculatorfirst.R;
 import com.example.calculatorfirst.user_interface.CalculatorButtonView;
 
 public class ChooseThemeActivity extends AppCompatActivity {
-    View background,indicator;
+    View background,indicator,historyBack;
     ImageView history,setting;
     CalculatorButtonView operators[]=new CalculatorButtonView[6];
     CalculatorButtonView numbers[]=new CalculatorButtonView[12];
@@ -38,21 +38,21 @@ public class ChooseThemeActivity extends AppCompatActivity {
         findViewById(R.id.theme_0).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                chooseTheme(ChooseThemeActivity.this,0,ac,equal,extension_button,operators,numbers,extensions,background,indicator,history,setting);
+                chooseTheme(ChooseThemeActivity.this,0,ac,equal,extension_button,operators,numbers,extensions,background,historyBack,indicator,history,setting);
                 currentTheme=0;
             }
         });
         findViewById(R.id.theme_1).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                chooseTheme(ChooseThemeActivity.this,1,ac,equal,extension_button,operators,numbers,extensions,background,indicator,history,setting);
+                chooseTheme(ChooseThemeActivity.this,1,ac,equal,extension_button,operators,numbers,extensions,background,historyBack,indicator,history,setting);
                 currentTheme=1;
             }
         });
         findViewById(R.id.theme_2).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                chooseTheme(ChooseThemeActivity.this,2,ac,equal,extension_button,operators,numbers,extensions,background,indicator,history,setting);
+                chooseTheme(ChooseThemeActivity.this,2,ac,equal,extension_button,operators,numbers,extensions,background,historyBack,indicator,history,setting);
                 currentTheme=2;
             }
         });
@@ -101,6 +101,7 @@ public class ChooseThemeActivity extends AppCompatActivity {
         extensions[11]=findViewById(R.id.preview_log);
         history=findViewById(R.id.preview_open_history);
         setting=findViewById(R.id.preview_open_setting);
+        historyBack=findViewById(R.id.preview_history);
     }
     //background indicator(tint)
     //operators equal ac number extension_butt extension
@@ -111,7 +112,7 @@ public class ChooseThemeActivity extends AppCompatActivity {
                                    CalculatorButtonView operators[],
                                    CalculatorButtonView numbers[],
                                    CalculatorButtonView extensions[],
-                                   View background,
+                                   View background, View historyBack,
                                    View indicator,
                                    ImageView history,
                                    ImageView setting) {
@@ -132,6 +133,7 @@ public class ChooseThemeActivity extends AppCompatActivity {
         for (CalculatorButtonView extension:extensions) {
             extension.setButtonBackground(colorPalette[theme][7]);
         }
+        historyBack.setBackgroundResource(colorPalette[theme][8]);
         extension_button.setButtonBackground(colorPalette[theme][9]);
         setBackgroundTint(context,indicator,colorPalette[theme][10]);
     }
